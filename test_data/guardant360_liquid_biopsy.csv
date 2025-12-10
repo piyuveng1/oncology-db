@@ -1,0 +1,11 @@
+Gene,Alteration,Plasma AF (%),Result,Variant Type,Clinical Significance
+EGFR,L858R,2.4,Detected,SNV,Sensitizing - EGFR TKI
+EGFR,T790M,0.8,Detected,SNV,Resistance - 1st/2nd gen TKI
+EGFR,C797S,0.3,Detected,SNV,Resistance - Osimertinib
+KRAS,G12D,1.5,Detected,SNV,Oncogenic
+TP53,R273H,3.2,Detected,SNV,Loss of function
+MET,Amplification,N/A,Detected,CNA,Amplification (CN 8.2)
+ALK,EML4-ALK,N/A,Detected,Fusion,ALK fusion - TKI sensitive
+BRAF,V600E,1.8,Detected,SNV,BRAF/MEK inhibitor sensitive
+PIK3CA,E542K,0.9,Detected,SNV,PI3K inhibitor sensitive
+RET,KIF5B-RET,N/A,Detected,Fusion,RET fusion - Selpercatinib

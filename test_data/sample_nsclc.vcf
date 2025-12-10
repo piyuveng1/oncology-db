@@ -1,0 +1,13 @@
+##fileformat=VCFv4.2
+##INFO=<ID=CSQ,Number=.,Type=String,Description="Consequence annotations from VEP. Format: Allele|Consequence|IMPACT|SYMBOL|Gene|Feature_type|Feature|BIOTYPE|EXON|INTRON|HGVSc|HGVSp">
+##INFO=<ID=DP,Number=1,Type=Integer,Description="Total Depth">
+##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">
+##FORMAT=<ID=AF,Number=A,Type=Float,Description="Allele Frequency">
+##FORMAT=<ID=DP,Number=1,Type=Integer,Description="Read Depth">
+##FORMAT=<ID=AD,Number=R,Type=Integer,Description="Allelic depths">
+#CHROM	POS	ID	REF	ALT	QUAL	FILTER	INFO	FORMAT	TUMOR_SAMPLE
+chr7	55259515	.	T	G	.	PASS	CSQ=G|missense_variant|MODERATE|EGFR|1956|Transcript|NM_005228.5|protein_coding|21/28||c.2573T>G|p.Leu858Arg;DP=250	GT:AF:DP:AD	0/1:0.42:250:145,105
+chr7	55249071	.	C	T	.	PASS	CSQ=T|missense_variant|MODERATE|EGFR|1956|Transcript|NM_005228.5|protein_coding|20/28||c.2369C>T|p.Thr790Met;DP=180	GT:AF:DP:AD	0/1:0.18:180:148,32
+chr12	25398284	.	C	A	.	PASS	CSQ=A|missense_variant|MODERATE|KRAS|3845|Transcript|NM_004985.5|protein_coding|2/5||c.34G>T|p.Gly12Cys;DP=320	GT:AF:DP:AD	0/1:0.35:320:208,112
+chr17	7577538	.	C	T	.	PASS	CSQ=T|missense_variant|MODERATE|TP53|7157|Transcript|NM_000546.6|protein_coding|7/11||c.742C>T|p.Arg248Trp;DP=200	GT:AF:DP:AD	0/1:0.28:200:144,56
+chr7	140453136	.	A	T	.	PASS	CSQ=T|missense_variant|MODERATE|BRAF|673|Transcript|NM_004333.6|protein_coding|15/18||c.1799T>A|p.Val600Glu;DP=275	GT:AF:DP:AD	0/1:0.45:275:151,124

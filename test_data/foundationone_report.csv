@@ -1,0 +1,13 @@
+Gene,Mutation,VAF,Result,Clinical Significance,Therapies
+EGFR,L858R,35%,Detected,Pathogenic,Osimertinib; Gefitinib; Erlotinib
+EGFR,T790M,15%,Detected,Pathogenic - Resistance,Osimertinib
+KRAS,G12C,25%,Detected,Likely Pathogenic,Sotorasib; Adagrasib
+TP53,R175H,42%,Detected,Pathogenic,
+ALK,EML4-ALK fusion,,Detected,Pathogenic,Alectinib; Crizotinib; Lorlatinib
+BRAF,V600E,38%,Detected,Pathogenic,Dabrafenib + Trametinib
+MET,Amplification,,Detected,Pathogenic,Capmatinib; Tepotinib
+ERBB2,Amplification,,Detected,Likely Pathogenic,Trastuzumab deruxtecan
+PIK3CA,H1047R,22%,Detected,Pathogenic,Alpelisib
+BRCA2,Wild Type,,Not Detected,,
+ROS1,Wild Type,,Not Detected,,
+NTRK1,Wild Type,,Not Detected,,

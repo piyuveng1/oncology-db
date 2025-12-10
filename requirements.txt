@@ -1,0 +1,30 @@
+# OncoDB - Oncology Drug Resistance Database
+# Requirements
+
+# Web Framework
+fastapi>=0.104.0
+uvicorn[standard]>=0.24.0
+
+# Data validation
+pydantic>=2.5.0
+
+# HTTP client (for external API calls)
+httpx>=0.25.0
+
+# Database (optional - for persistent storage)
+sqlalchemy>=2.0.0
+aiosqlite>=0.19.0
+
+# Bioinformatics (optional - for sequence analysis)
+biopython>=1.81
+
+# Testing
+pytest>=7.4.0
+pytest-asyncio>=0.21.0
+
+# Development
+python-dotenv>=1.0.0
+
+# CORS support (included in fastapi)
+# Markdown rendering
+markdown>=3.5.0

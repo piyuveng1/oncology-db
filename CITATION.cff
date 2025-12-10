@@ -1,0 +1,62 @@
+# This CITATION.cff file was generated to help users cite OncoDB
+# Citation File Format: https://citation-file-format.github.io/
+
+cff-version: 1.2.0
+message: "If you use OncoDB in your research, please cite it as below."
+title: "OncoDB: Oncology Drug Resistance Database"
+abstract: >-
+  A comprehensive oncology drug resistance database and interpretation system.
+  OncoDB provides mutation-based drug resistance interpretation for cancer
+  targeted therapies using a hybrid penalty score-based algorithm with
+  interaction rules.
+type: software
+authors:
+  - name: "OncoDB Contributors"
+repository-code: "https://github.com/yourusername/oncodb"
+url: "https://github.com/yourusername/oncodb"
+license: MIT
+version: "1.0.0"
+date-released: "2024-01-01"
+keywords:
+  - oncology
+  - drug resistance
+  - cancer
+  - genomics
+  - precision medicine
+  - targeted therapy
+  - mutation database
+  - bioinformatics
+
+# Preferred citation
+preferred-citation:
+  type: software
+  title: "OncoDB: Oncology Drug Resistance Database"
+  authors:
+    - name: "OncoDB Contributors"
+  year: 2024
+  url: "https://github.com/yourusername/oncodb"
+  notes: "For research use only. Not for clinical decision making."
+
+# Related references
+references:
+  - type: database
+    title: "GeneCards: The Human Gene Database"
+    authors:
+      - name: "Weizmann Institute of Science"
+    url: "https://www.genecards.org/"
+
+  - type: database
+    title: "OncoKB: A Precision Oncology Knowledge Base"
+    authors:
+      - name: "Memorial Sloan Kettering Cancer Center"
+    url: "https://www.oncokb.org/"
+
+  - type: database
+    title: "CIViC: Clinical Interpretation of Variants in Cancer"
+    url: "https://civicdb.org/"
+
+  - type: database
+    title: "COSMIC: Catalogue of Somatic Mutations in Cancer"
+    authors:
+      - name: "Wellcome Sanger Institute"
+    url: "https://cancer.sanger.ac.uk/cosmic"

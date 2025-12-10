@@ -1,0 +1,42 @@
+MIT License
+
+Copyright (c) 2024 OncoDB Contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---
+
+ADDITIONAL DISCLAIMER FOR MEDICAL/RESEARCH USE:
+
+This software and the associated database are provided for RESEARCH AND
+EDUCATIONAL PURPOSES ONLY. The information contained within should NOT be
+used for clinical decision making, diagnosis, or treatment of patients.
+
+The resistance scores, drug information, and mutation data are derived from
+published literature and publicly available databases. This is NOT a substitute
+for validated clinical assays or FDA-cleared companion diagnostics.
+
+Users are responsible for:
+1. Verifying all information with primary sources before use
+2. Consulting qualified healthcare professionals for patient care decisions
+3. Complying with all applicable regulations regarding use of genomic data
+4. Understanding the limitations of computational predictions
+
+The authors and contributors make no warranties regarding the accuracy,
+completeness, or clinical validity of the data provided.

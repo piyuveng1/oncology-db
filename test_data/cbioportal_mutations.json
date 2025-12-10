@@ -1,0 +1,63 @@
+{
+    "sample_id": "SAMPLE_001",
+    "patient_id": "PATIENT_001",
+    "tumor_type": "Non-Small Cell Lung Cancer",
+    "variants": [
+        {
+            "gene": "EGFR",
+            "protein_change": "L858R",
+            "cdna_change": "c.2573T>G",
+            "chromosome": "7",
+            "position": 55259515,
+            "vaf": 0.42,
+            "type": "Missense",
+            "significance": "Pathogenic"
+        },
+        {
+            "gene": "EGFR",
+            "protein_change": "T790M",
+            "cdna_change": "c.2369C>T",
+            "chromosome": "7",
+            "position": 55249071,
+            "vaf": 0.18,
+            "type": "Missense",
+            "significance": "Pathogenic - Resistance"
+        },
+        {
+            "gene": "KRAS",
+            "protein_change": "G12C",
+            "cdna_change": "c.34G>T",
+            "chromosome": "12",
+            "position": 25398284,
+            "vaf": 0.35,
+            "type": "Missense",
+            "significance": "Pathogenic"
+        },
+        {
+            "gene": "ALK",
+            "type": "Fusion",
+            "fusion_partner": "EML4",
+            "significance": "Pathogenic"
+        },
+        {
+            "gene": "MET",
+            "type": "Amplification",
+            "copy_number": 12,
+            "significance": "Pathogenic"
+        },
+        {
+            "gene": "TP53",
+            "protein_change": "R248W",
+            "vaf": 0.28,
+            "type": "Missense",
+            "significance": "Pathogenic"
+        },
+        {
+            "gene": "STK11",
+            "protein_change": "Q37*",
+            "vaf": 0.45,
+            "type": "Nonsense",
+            "significance": "Pathogenic"
+        }
+    ]
+}

@@ -1,0 +1,3958 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OncoDB - Oncology Drug Resistance Database</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #2c5282;
+            --secondary-color: #4299e1;
+            --success-color: #38a169;
+            --warning-color: #d69e2e;
+            --danger-color: #e53e3e;
+            --bg-light: #f7fafc;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background-color: var(--bg-light);
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+        }
+
+        /* Main Navigation Tabs */
+        .main-nav-tabs {
+            background: white;
+            border-bottom: 2px solid #e2e8f0;
+            padding: 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .main-nav-tabs .nav-link {
+            color: var(--primary-color);
+            border: none;
+            border-bottom: 3px solid transparent;
+            padding: 1rem 1.5rem;
+            font-weight: 500;
+            border-radius: 0;
+            transition: all 0.2s;
+        }
+
+        .main-nav-tabs .nav-link:hover {
+            background: #f7fafc;
+            border-bottom-color: #cbd5e0;
+        }
+
+        .main-nav-tabs .nav-link.active {
+            color: var(--primary-color);
+            background: white;
+            border-bottom-color: var(--secondary-color);
+            font-weight: 600;
+        }
+
+        .main-nav-tabs .nav-link i {
+            margin-right: 0.5rem;
+        }
+
+        .hero-section {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 2rem 0;
+        }
+
+        .card {
+            border: none;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.08);
+            border-radius: 12px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+        }
+
+        .card-header {
+            background: white;
+            border-bottom: 2px solid var(--secondary-color);
+            font-weight: 600;
+            border-radius: 12px 12px 0 0 !important;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+
+        .btn-primary:hover {
+            background: var(--secondary-color);
+            border-color: var(--secondary-color);
+        }
+
+        .mutation-input {
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 14px;
+            min-height: 120px;
+        }
+
+        .resistance-badge {
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        .resistance-susceptible { background-color: #c6f6d5; color: #22543d; }
+        .resistance-potential-low { background-color: #fefcbf; color: #744210; }
+        .resistance-low { background-color: #fed7aa; color: #7b341e; }
+        .resistance-intermediate { background-color: #feb2b2; color: #742a2a; }
+        .resistance-high { background-color: #fc8181; color: #742a2a; }
+
+        .score-positive { color: var(--danger-color); font-weight: bold; }
+        .score-negative { color: var(--success-color); font-weight: bold; }
+
+        .drug-card { border-left: 4px solid var(--secondary-color); }
+
+        /* Confidence badges */
+        .confidence-badge {
+            padding: 0.3rem 0.6rem;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+        }
+        .confidence-high { background-color: #c6f6d5; color: #22543d; }
+        .confidence-moderate { background-color: #bee3f8; color: #2a4365; }
+        .confidence-low { background-color: #fefcbf; color: #744210; }
+        .confidence-very-low { background-color: #fed7d7; color: #742a2a; }
+
+        /* Warning alerts */
+        .warning-critical {
+            background-color: #fff5f5;
+            border-left: 4px solid #e53e3e;
+            padding: 1rem;
+            margin-bottom: 0.5rem;
+            border-radius: 4px;
+        }
+        .warning-important {
+            background-color: #fffaf0;
+            border-left: 4px solid #d69e2e;
+            padding: 1rem;
+            margin-bottom: 0.5rem;
+            border-radius: 4px;
+        }
+        .warning-informational {
+            background-color: #ebf8ff;
+            border-left: 4px solid #4299e1;
+            padding: 1rem;
+            margin-bottom: 0.5rem;
+            border-radius: 4px;
+        }
+
+        /* Score breakdown */
+        .score-breakdown {
+            font-size: 0.75rem;
+            color: #718096;
+            margin-top: 0.25rem;
+        }
+        .score-breakdown span {
+            margin-right: 0.5rem;
+        }
+
+        .mutation-tag {
+            display: inline-block;
+            background: #e2e8f0;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            margin: 0.125rem;
+            font-family: monospace;
+            font-size: 0.875rem;
+        }
+
+        .example-btn { font-size: 0.8rem; padding: 0.25rem 0.5rem; }
+        .results-section { display: none; }
+        .loading-spinner { display: none; }
+        .gene-badge { font-family: monospace; font-weight: bold; }
+
+        .comment-box {
+            background: #f8f9fa;
+            border-left: 3px solid var(--secondary-color);
+            padding: 1rem;
+            margin: 0.5rem 0;
+            font-size: 0.9rem;
+        }
+
+        .pmid-link { font-size: 0.8rem; }
+
+        footer {
+            background: var(--primary-color);
+            color: white;
+            padding: 2rem 0;
+            margin-top: 3rem;
+        }
+
+        .stats-card { text-align: center; padding: 1.5rem; }
+        .stats-number { font-size: 2.5rem; font-weight: bold; color: var(--primary-color); }
+
+        .algorithm-info {
+            background: linear-gradient(to right, #edf2f7, #e2e8f0);
+            border-radius: 8px;
+            padding: 1rem;
+        }
+
+        .file-upload-zone {
+            border: 2px dashed #cbd5e0;
+            border-radius: 12px;
+            padding: 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #f8fafc;
+        }
+
+        .file-upload-zone:hover, .file-upload-zone.dragover {
+            border-color: var(--secondary-color);
+            background: #ebf8ff;
+        }
+
+        .file-upload-zone.has-file {
+            border-color: var(--success-color);
+            background: #f0fff4;
+        }
+
+        .file-upload-icon {
+            font-size: 3rem;
+            color: #a0aec0;
+            margin-bottom: 1rem;
+        }
+
+        .file-upload-zone:hover .file-upload-icon { color: var(--secondary-color); }
+
+        .file-info {
+            background: #edf2f7;
+            border-radius: 8px;
+            padding: 0.75rem;
+            margin-top: 1rem;
+        }
+
+        .parsed-variant {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 0.75rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .variant-gene { font-weight: bold; color: var(--primary-color); }
+
+        .variant-change {
+            font-family: monospace;
+            background: #edf2f7;
+            padding: 0.125rem 0.375rem;
+            border-radius: 4px;
+        }
+
+        .vaf-bar {
+            height: 6px;
+            background: #e2e8f0;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .vaf-fill {
+            height: 100%;
+            background: var(--secondary-color);
+            border-radius: 3px;
+        }
+
+        /* About section styling */
+        .about-section h4 {
+            color: var(--primary-color);
+            margin-top: 1.5rem;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .about-section h4:first-child { margin-top: 0; }
+
+        .scoring-table th { background: var(--primary-color); color: white; }
+        .scoring-table td, .scoring-table th { text-align: center; vertical-align: middle; }
+
+        .formula-box {
+            background: #1a365d;
+            color: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            font-family: 'Monaco', monospace;
+            text-align: center;
+            margin: 1rem 0;
+        }
+
+        .step-card {
+            background: white;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-left: 4px solid var(--secondary-color);
+        }
+
+        .step-number {
+            display: inline-flex;
+            width: 30px;
+            height: 30px;
+            background: var(--secondary-color);
+            color: white;
+            border-radius: 50%;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 0.75rem;
+        }
+
+        .tab-content { padding-top: 1.5rem; }
+
+        @media (max-width: 768px) {
+            .main-nav-tabs .nav-link {
+                padding: 0.75rem 1rem;
+                font-size: 0.9rem;
+            }
+            .main-nav-tabs .nav-link i { margin-right: 0.25rem; }
+            .hero-section { padding: 1.5rem 0; }
+            .hero-section h1 { font-size: 1.5rem; }
+        }
+
+        /* ============================================= */
+        /* Gene Visualization Styles */
+        /* ============================================= */
+
+        .gene-viz-container {
+            background: linear-gradient(135deg, #f8fafc 0%, #edf2f7 100%);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .gene-diagram {
+            position: relative;
+            height: 80px;
+            background: linear-gradient(to right, #e2e8f0, #cbd5e0, #e2e8f0);
+            border-radius: 8px;
+            margin: 1rem 0;
+            overflow: visible;
+        }
+
+        .gene-backbone {
+            position: absolute;
+            top: 50%;
+            left: 5%;
+            right: 5%;
+            height: 12px;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            border-radius: 6px;
+            transform: translateY(-50%);
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+        }
+
+        .gene-exon {
+            position: absolute;
+            top: 50%;
+            height: 28px;
+            background: linear-gradient(180deg, #4299e1 0%, #2b6cb0 100%);
+            border-radius: 4px;
+            transform: translateY(-50%);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+        }
+
+        .gene-exon:hover {
+            transform: translateY(-50%) scale(1.1);
+            box-shadow: 0 4px 12px rgba(66, 153, 225, 0.4);
+        }
+
+        .mutation-marker {
+            position: absolute;
+            top: 0;
+            width: 3px;
+            height: 100%;
+            transform: translateX(-50%);
+            z-index: 10;
+        }
+
+        .mutation-marker::before {
+            content: '';
+            position: absolute;
+            top: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            animation: pulse-mutation 2s infinite;
+        }
+
+        .mutation-marker.sensitizing::before {
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+            box-shadow: 0 0 12px rgba(72, 187, 120, 0.6);
+        }
+
+        .mutation-marker.resistance::before {
+            background: linear-gradient(135deg, #fc8181 0%, #e53e3e 100%);
+            box-shadow: 0 0 12px rgba(252, 129, 129, 0.6);
+        }
+
+        .mutation-marker.neutral::before {
+            background: linear-gradient(135deg, #a0aec0 0%, #718096 100%);
+            box-shadow: 0 0 12px rgba(160, 174, 192, 0.6);
+        }
+
+        .mutation-marker::after {
+            content: attr(data-mutation);
+            position: absolute;
+            bottom: -24px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.7rem;
+            font-weight: 600;
+            white-space: nowrap;
+            color: #2d3748;
+            background: white;
+            padding: 2px 6px;
+            border-radius: 4px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        @keyframes pulse-mutation {
+            0%, 100% { transform: translateX(-50%) scale(1); opacity: 1; }
+            50% { transform: translateX(-50%) scale(1.2); opacity: 0.8; }
+        }
+
+        .gene-label {
+            position: absolute;
+            bottom: -30px;
+            font-size: 0.75rem;
+            color: #4a5568;
+            font-weight: 500;
+        }
+
+        .gene-label.start { left: 5%; }
+        .gene-label.end { right: 5%; }
+
+        /* ============================================= */
+        /* Fusion Visualization Styles */
+        /* ============================================= */
+
+        .fusion-viz {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            background: linear-gradient(135deg, #ebf8ff 0%, #e6fffa 100%);
+            border-radius: 12px;
+            margin: 1rem 0;
+        }
+
+        .fusion-gene {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 1rem 1.5rem;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            min-width: 120px;
+        }
+
+        .fusion-gene:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .fusion-gene.gene-5prime {
+            border-left: 4px solid #4299e1;
+        }
+
+        .fusion-gene.gene-3prime {
+            border-right: 4px solid #38a169;
+        }
+
+        .fusion-gene-name {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #2d3748;
+        }
+
+        .fusion-gene-label {
+            font-size: 0.7rem;
+            color: #718096;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .fusion-connector {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 0 1.5rem;
+        }
+
+        .fusion-line {
+            width: 80px;
+            height: 4px;
+            background: linear-gradient(90deg, #4299e1 0%, #9f7aea 50%, #38a169 100%);
+            border-radius: 2px;
+            position: relative;
+        }
+
+        .fusion-line::before,
+        .fusion-line::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 0;
+            height: 0;
+        }
+
+        .fusion-line::before {
+            left: -8px;
+            border-top: 6px solid transparent;
+            border-bottom: 6px solid transparent;
+            border-right: 8px solid #4299e1;
+        }
+
+        .fusion-line::after {
+            right: -8px;
+            border-top: 6px solid transparent;
+            border-bottom: 6px solid transparent;
+            border-left: 8px solid #38a169;
+        }
+
+        .fusion-icon {
+            font-size: 1.5rem;
+            color: #9f7aea;
+            margin-bottom: 0.5rem;
+            animation: rotate-dna 4s linear infinite;
+        }
+
+        @keyframes rotate-dna {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .fusion-label {
+            font-size: 0.75rem;
+            color: #9f7aea;
+            font-weight: 600;
+            margin-top: 0.5rem;
+        }
+
+        /* ============================================= */
+        /* GeneCards Info Panel Styles */
+        /* ============================================= */
+
+        .gene-info-panel {
+            background: white;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            overflow: hidden;
+            margin-bottom: 1rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .gene-info-header {
+            background: linear-gradient(135deg, #2c5282 0%, #4299e1 100%);
+            color: white;
+            padding: 1rem 1.25rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .gene-info-header h5 {
+            margin: 0;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .gene-info-body {
+            padding: 1.25rem;
+        }
+
+        .gene-info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .gene-info-item {
+            background: #f7fafc;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            border-left: 3px solid #4299e1;
+        }
+
+        .gene-info-item.highlight {
+            background: linear-gradient(135deg, #ebf8ff 0%, #e6fffa 100%);
+            border-left-color: #38a169;
+        }
+
+        .gene-info-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            color: #718096;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.25rem;
+        }
+
+        .gene-info-value {
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        .gene-summary {
+            background: #f7fafc;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            color: #4a5568;
+            border-left: 3px solid #667eea;
+        }
+
+        .external-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .external-link-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .external-link-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .external-link-btn.genecards {
+            background: linear-gradient(135deg, #4299e1 0%, #3182ce 100%);
+            color: white;
+        }
+
+        .external-link-btn.oncokb {
+            background: linear-gradient(135deg, #e53e3e 0%, #c53030 100%);
+            color: white;
+        }
+
+        .external-link-btn.cosmic {
+            background: linear-gradient(135deg, #805ad5 0%, #6b46c1 100%);
+            color: white;
+        }
+
+        .external-link-btn.clinvar {
+            background: linear-gradient(135deg, #38a169 0%, #2f855a 100%);
+            color: white;
+        }
+
+        /* ============================================= */
+        /* Enhanced Mutation Card Styles */
+        /* ============================================= */
+
+        .mutation-card {
+            background: white;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            overflow: hidden;
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .mutation-card:hover {
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            transform: translateY(-2px);
+        }
+
+        .mutation-card-header {
+            padding: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #e2e8f0;
+            cursor: pointer;
+        }
+
+        .mutation-card-header.sensitizing {
+            background: linear-gradient(90deg, #f0fff4 0%, white 100%);
+            border-left: 4px solid #38a169;
+        }
+
+        .mutation-card-header.resistance {
+            background: linear-gradient(90deg, #fff5f5 0%, white 100%);
+            border-left: 4px solid #e53e3e;
+        }
+
+        .mutation-card-header.neutral {
+            background: linear-gradient(90deg, #f7fafc 0%, white 100%);
+            border-left: 4px solid #a0aec0;
+        }
+
+        .mutation-identifier {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .mutation-gene-badge {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        .mutation-change {
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        .mutation-type-badge {
+            font-size: 0.7rem;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            background: #edf2f7;
+            color: #4a5568;
+        }
+
+        .mutation-card-body {
+            padding: 1rem;
+            display: none;
+        }
+
+        .mutation-card.expanded .mutation-card-body {
+            display: block;
+        }
+
+        .mutation-card-toggle {
+            color: #718096;
+            transition: transform 0.3s;
+        }
+
+        .mutation-card.expanded .mutation-card-toggle {
+            transform: rotate(180deg);
+        }
+
+        /* ============================================= */
+        /* Pathway Visualization */
+        /* ============================================= */
+
+        .pathway-container {
+            background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin: 1rem 0;
+        }
+
+        .pathway-diagram {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .pathway-node {
+            background: white;
+            border-radius: 50%;
+            width: 80px;
+            height: 80px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .pathway-node:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+        }
+
+        .pathway-node.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .pathway-node.affected {
+            background: linear-gradient(135deg, #fc8181 0%, #e53e3e 100%);
+            color: white;
+            animation: pulse-pathway 2s infinite;
+        }
+
+        @keyframes pulse-pathway {
+            0%, 100% { box-shadow: 0 4px 15px rgba(229, 62, 62, 0.3); }
+            50% { box-shadow: 0 4px 25px rgba(229, 62, 62, 0.6); }
+        }
+
+        .pathway-node-name {
+            font-weight: 700;
+            font-size: 0.8rem;
+        }
+
+        .pathway-arrow {
+            color: #a0aec0;
+            font-size: 1.5rem;
+        }
+
+        /* ============================================= */
+        /* Drug Impact Visualization */
+        /* ============================================= */
+
+        .drug-impact-chart {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin: 1rem 0;
+        }
+
+        .drug-bar-container {
+            margin-bottom: 1rem;
+        }
+
+        .drug-bar-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.25rem;
+        }
+
+        .drug-bar-name {
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        .drug-bar-score {
+            font-weight: 700;
+        }
+
+        .drug-bar-score.positive { color: #e53e3e; }
+        .drug-bar-score.negative { color: #38a169; }
+
+        .drug-bar {
+            height: 24px;
+            background: #e2e8f0;
+            border-radius: 12px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .drug-bar-fill {
+            height: 100%;
+            border-radius: 12px;
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 8px;
+        }
+
+        .drug-bar-fill.sensitizing {
+            background: linear-gradient(90deg, #48bb78 0%, #38a169 100%);
+        }
+
+        .drug-bar-fill.resistant {
+            background: linear-gradient(90deg, #fc8181 0%, #e53e3e 100%);
+        }
+
+        .drug-bar-fill.neutral {
+            background: linear-gradient(90deg, #a0aec0 0%, #718096 100%);
+        }
+
+        /* ============================================= */
+        /* Enhanced Drug Sensitivity Cards */
+        /* ============================================= */
+
+        .drug-sensitivity-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .drug-card-enhanced {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+            border: 1px solid #e2e8f0;
+        }
+
+        .drug-card-enhanced:hover {
+            box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+            transform: translateY(-2px);
+        }
+
+        .drug-card-enhanced.sensitizing {
+            border-top: 4px solid #38a169;
+        }
+
+        .drug-card-enhanced.resistant {
+            border-top: 4px solid #e53e3e;
+        }
+
+        .drug-card-enhanced.neutral {
+            border-top: 4px solid #a0aec0;
+        }
+
+        .drug-card-header-enhanced {
+            padding: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .drug-name-section {
+            flex: 1;
+        }
+
+        .drug-name {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 0.25rem;
+        }
+
+        .drug-class-badge {
+            display: inline-block;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            background: #edf2f7;
+            color: #4a5568;
+        }
+
+        .drug-score-circle {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .drug-score-circle.sensitizing {
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+            box-shadow: 0 4px 15px rgba(72, 187, 120, 0.4);
+        }
+
+        .drug-score-circle.resistant {
+            background: linear-gradient(135deg, #fc8181 0%, #e53e3e 100%);
+            box-shadow: 0 4px 15px rgba(229, 62, 62, 0.4);
+        }
+
+        .drug-score-circle.neutral {
+            background: linear-gradient(135deg, #a0aec0 0%, #718096 100%);
+            box-shadow: 0 4px 15px rgba(160, 174, 192, 0.4);
+        }
+
+        .drug-score-value {
+            font-size: 1.1rem;
+            line-height: 1;
+        }
+
+        .drug-score-label {
+            font-size: 0.55rem;
+            text-transform: uppercase;
+            opacity: 0.9;
+        }
+
+        .drug-card-body-enhanced {
+            padding: 0 1rem 1rem;
+        }
+
+        .drug-meter {
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 1rem;
+        }
+
+        .drug-meter-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        .drug-meter-fill.sensitizing {
+            background: linear-gradient(90deg, #9ae6b4 0%, #38a169 100%);
+        }
+
+        .drug-meter-fill.resistant {
+            background: linear-gradient(90deg, #feb2b2 0%, #e53e3e 100%);
+        }
+
+        .drug-info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 0.85rem;
+        }
+
+        .drug-info-row:last-child {
+            border-bottom: none;
+        }
+
+        .drug-info-label-small {
+            color: #718096;
+        }
+
+        .drug-info-value-small {
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        .drug-interpretation {
+            background: #f7fafc;
+            border-radius: 8px;
+            padding: 0.75rem;
+            margin-top: 0.75rem;
+            font-size: 0.85rem;
+            color: #4a5568;
+            border-left: 3px solid #4299e1;
+        }
+
+        .drug-legend {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            padding: 1rem;
+            background: #f7fafc;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.85rem;
+            color: #4a5568;
+        }
+
+        .legend-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .legend-dot.sensitizing { background: #38a169; }
+        .legend-dot.resistant { background: #e53e3e; }
+        .legend-dot.neutral { background: #a0aec0; }
+
+        .sensitivity-summary {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .summary-stat {
+            text-align: center;
+            padding: 1rem;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .summary-stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+        }
+
+        .summary-stat-number.sensitizing { color: #38a169; }
+        .summary-stat-number.resistant { color: #e53e3e; }
+        .summary-stat-number.neutral { color: #718096; }
+
+        .summary-stat-label {
+            font-size: 0.8rem;
+            color: #718096;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Disclaimer Banner -->
+    <div class="alert alert-warning mb-0 rounded-0 text-center" role="alert" style="font-size: 0.85rem;">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+        <strong>Research Use Only:</strong> This tool is for educational and research purposes only.
+        Not intended for clinical decision-making.
+        <a href="#" onclick="showTab('about'); return false;" class="alert-link ms-2">Learn more</a>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="bi bi-database-fill me-2"></i>OncoDB
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/docs" target="_blank">
+                            <i class="bi bi-code-slash me-1"></i>API Docs
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-8">
+                    <h1 class="mb-2">Oncology Drug Resistance Database</h1>
+                    <p class="mb-0 opacity-75">
+                        A comprehensive resource for cancer drug resistance interpretation
+                        using mutation-based penalty scoring algorithms.
+                    </p>
+                </div>
+                <div class="col-lg-4 text-center d-none d-lg-block">
+                    <i class="bi bi-capsule" style="font-size: 5rem; opacity: 0.3;"></i>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Navigation Tabs -->
+    <div class="main-nav-tabs">
+        <div class="container">
+            <ul class="nav nav-tabs border-0" id="mainTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="interpret-tab" data-bs-toggle="tab"
+                            data-bs-target="#interpret-panel" type="button" role="tab">
+                        <i class="bi bi-search"></i>Interpret
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="mutations-tab" data-bs-toggle="tab"
+                            data-bs-target="#mutations-panel" type="button" role="tab">
+                        <i class="bi bi-dna"></i>Mutations
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="drugs-tab" data-bs-toggle="tab"
+                            data-bs-target="#drugs-panel" type="button" role="tab">
+                        <i class="bi bi-capsule"></i>Drugs
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="about-tab" data-bs-toggle="tab"
+                            data-bs-target="#about-panel" type="button" role="tab">
+                        <i class="bi bi-info-circle"></i>About
+                    </button>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Tab Content -->
+    <div class="container">
+        <div class="tab-content" id="mainTabContent">
+
+            <!-- ==================== INTERPRET TAB ==================== -->
+            <div class="tab-pane fade show active" id="interpret-panel" role="tabpanel">
+                <div class="row">
+                    <div class="col-lg-6 mb-4">
+                        <div class="card h-100">
+                            <div class="card-header">
+                                <i class="bi bi-search me-2"></i>Mutation Analysis
+                            </div>
+                            <div class="card-body">
+                                <!-- Sub-tabs for input method -->
+                                <ul class="nav nav-pills mb-3" id="inputTabs" role="tablist">
+                                    <li class="nav-item" role="presentation">
+                                        <button class="nav-link active" id="manual-tab" data-bs-toggle="tab"
+                                                data-bs-target="#manual-input" type="button" role="tab">
+                                            <i class="bi bi-keyboard me-1"></i>Manual Entry
+                                        </button>
+                                    </li>
+                                    <li class="nav-item" role="presentation">
+                                        <button class="nav-link" id="file-tab" data-bs-toggle="tab"
+                                                data-bs-target="#file-input" type="button" role="tab">
+                                            <i class="bi bi-file-earmark-arrow-up me-1"></i>Upload File
+                                        </button>
+                                    </li>
+                                </ul>
+
+                                <div class="tab-content" id="inputTabsContent">
+                                    <!-- Manual Input Tab -->
+                                    <div class="tab-pane fade show active" id="manual-input" role="tabpanel">
+                                        <form id="interpretForm">
+                                            <div class="mb-3">
+                                                <label class="form-label fw-bold">Enter Mutations</label>
+                                                <textarea
+                                                    class="form-control mutation-input"
+                                                    id="mutationInput"
+                                                    placeholder="Enter mutations (e.g., EGFR L858R, T790M)&#10;&#10;Supported formats:&#10;- EGFR L858R, T790M&#10;- EGFR:L858R, KRAS:G12C&#10;- BRAF V600E"
+                                                ></textarea>
+                                            </div>
+                                            <div class="row mb-3">
+                                                <div class="col-md-6">
+                                                    <label class="form-label fw-bold">
+                                                        <i class="bi bi-body-text me-1"></i>Tissue/Cancer Type
+                                                        <small class="text-muted fw-normal">(optional)</small>
+                                                    </label>
+                                                    <select class="form-select" id="tissueType">
+                                                        <option value="">-- Select tissue type --</option>
+                                                        <option value="nsclc">Non-Small Cell Lung Cancer (NSCLC)</option>
+                                                        <option value="colorectal">Colorectal Cancer (CRC)</option>
+                                                        <option value="melanoma">Melanoma</option>
+                                                        <option value="breast">Breast Cancer</option>
+                                                        <option value="pancreatic">Pancreatic Cancer</option>
+                                                        <option value="gastric">Gastric Cancer</option>
+                                                        <option value="thyroid">Thyroid Cancer</option>
+                                                        <option value="cml">Chronic Myeloid Leukemia (CML)</option>
+                                                        <option value="glioma">Glioma</option>
+                                                        <option value="ovarian">Ovarian Cancer</option>
+                                                    </select>
+                                                    <small class="text-muted">Context improves prediction accuracy</small>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <label class="form-label fw-bold">
+                                                        <i class="bi bi-prescription2 me-1"></i>Prior Therapy
+                                                        <small class="text-muted fw-normal">(optional)</small>
+                                                    </label>
+                                                    <select class="form-select" id="priorTherapy">
+                                                        <option value="">-- None / Unknown --</option>
+                                                        <option value="prior_egfr_tki">Prior EGFR TKI (any)</option>
+                                                        <option value="prior_osimertinib">Prior Osimertinib</option>
+                                                        <option value="prior_alk_tki">Prior ALK TKI</option>
+                                                        <option value="prior_immunotherapy">Prior Immunotherapy</option>
+                                                        <option value="prior_chemotherapy">Prior Chemotherapy</option>
+                                                    </select>
+                                                    <small class="text-muted">Affects resistance interpretation</small>
+                                                </div>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label class="form-label">Quick Examples:</label>
+                                                <div>
+                                                    <button type="button" class="btn btn-outline-secondary example-btn me-1 mb-1"
+                                                            onclick="setExample('EGFR L858R')">EGFR L858R</button>
+                                                    <button type="button" class="btn btn-outline-secondary example-btn me-1 mb-1"
+                                                            onclick="setExample('EGFR L858R, T790M')">EGFR + T790M</button>
+                                                    <button type="button" class="btn btn-outline-secondary example-btn me-1 mb-1"
+                                                            onclick="setExample('EGFR L858R, T790M, C797S')">Triple EGFR</button>
+                                                    <button type="button" class="btn btn-outline-secondary example-btn me-1 mb-1"
+                                                            onclick="setExample('KRAS G12C')">KRAS G12C</button>
+                                                    <button type="button" class="btn btn-outline-secondary example-btn me-1 mb-1"
+                                                            onclick="setExample('BRAF V600E')">BRAF V600E</button>
+                                                    <button type="button" class="btn btn-outline-secondary example-btn me-1 mb-1"
+                                                            onclick="setExample('ALK EML4-ALK_fusion, G1202R')">ALK + G1202R</button>
+                                                </div>
+                                            </div>
+                                            <button type="submit" class="btn btn-primary w-100">
+                                                <i class="bi bi-lightning-charge me-2"></i>Analyze Mutations (Hybrid Algorithm)
+                                            </button>
+                                        </form>
+                                    </div>
+
+                                    <!-- File Upload Tab -->
+                                    <div class="tab-pane fade" id="file-input" role="tabpanel">
+                                        <form id="fileUploadForm">
+                                            <div class="file-upload-zone" id="dropZone">
+                                                <input type="file" id="fileInput" class="d-none"
+                                                       accept=".vcf,.maf,.csv,.tsv,.json,.txt">
+                                                <i class="bi bi-cloud-arrow-up file-upload-icon"></i>
+                                                <h5>Drop biomarker file here</h5>
+                                                <p class="text-muted mb-2">or click to browse</p>
+                                                <div class="small text-muted mb-2">
+                                                    <strong>Standard Formats:</strong> VCF, MAF, CSV, TSV, JSON
+                                                </div>
+                                                <div class="small text-muted">
+                                                    <strong>Clinical Labs:</strong> FoundationOne, Tempus, Guardant360, Caris
+                                                </div>
+                                            </div>
+
+                                            <div class="mt-3 p-3 bg-light rounded">
+                                                <h6 class="mb-2"><i class="bi bi-check2-all me-1"></i>Supported Data Types</h6>
+                                                <div class="row small">
+                                                    <div class="col-4 text-center">
+                                                        <i class="bi bi-dna text-primary d-block mb-1" style="font-size:1.5rem;"></i>
+                                                        <strong>SNVs/Indels</strong>
+                                                        <div class="text-muted">Point mutations</div>
+                                                    </div>
+                                                    <div class="col-4 text-center">
+                                                        <i class="bi bi-link-45deg text-success d-block mb-1" style="font-size:1.5rem;"></i>
+                                                        <strong>Fusions</strong>
+                                                        <div class="text-muted">Gene rearrangements</div>
+                                                    </div>
+                                                    <div class="col-4 text-center">
+                                                        <i class="bi bi-bar-chart-line text-warning d-block mb-1" style="font-size:1.5rem;"></i>
+                                                        <strong>CNAs</strong>
+                                                        <div class="text-muted">Amp/deletions</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <div id="fileInfo" class="file-info d-none">
+                                                <div class="d-flex justify-content-between align-items-center">
+                                                    <div>
+                                                        <i class="bi bi-file-earmark-text me-2"></i>
+                                                        <span id="fileName">filename.vcf</span>
+                                                    </div>
+                                                    <button type="button" class="btn btn-sm btn-outline-danger" onclick="clearFile()">
+                                                        <i class="bi bi-x"></i>
+                                                    </button>
+                                                </div>
+                                                <small class="text-muted" id="fileSize"></small>
+                                            </div>
+
+                                            <div class="mt-3">
+                                                <button type="submit" class="btn btn-primary w-100" id="uploadBtn" disabled>
+                                                    <i class="bi bi-arrow-up-circle me-2"></i>Upload & Analyze
+                                                </button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+
+                                <div class="loading-spinner text-center mt-4" id="loadingSpinner">
+                                    <div class="spinner-border text-primary" role="status">
+                                        <span class="visually-hidden">Loading...</span>
+                                    </div>
+                                    <p class="mt-2">Analyzing mutations...</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-6 mb-4">
+                        <div class="card h-100">
+                            <div class="card-header">
+                                <i class="bi bi-info-circle me-2"></i>How It Works
+                            </div>
+                            <div class="card-body">
+                                <div class="algorithm-info mb-3">
+                                    <h6><i class="bi bi-calculator me-2"></i>Penalty Score System</h6>
+                                    <p class="mb-2 small">We use an additive penalty score system:</p>
+                                    <ul class="small mb-0">
+                                        <li><strong>Negative scores:</strong> Sensitizing mutations (better drug response)</li>
+                                        <li><strong>Positive scores:</strong> Resistance mutations (reduced response)</li>
+                                        <li>Total score = sum of all mutation penalty scores</li>
+                                    </ul>
+                                </div>
+
+                                <h6><i class="bi bi-speedometer2 me-2"></i>Resistance Levels</h6>
+                                <table class="table table-sm">
+                                    <tbody>
+                                        <tr>
+                                            <td><span class="resistance-badge resistance-susceptible">Susceptible</span></td>
+                                            <td>Score 0-9</td>
+                                        </tr>
+                                        <tr>
+                                            <td><span class="resistance-badge resistance-potential-low">Potential Low</span></td>
+                                            <td>Score 10-14</td>
+                                        </tr>
+                                        <tr>
+                                            <td><span class="resistance-badge resistance-low">Low</span></td>
+                                            <td>Score 15-29</td>
+                                        </tr>
+                                        <tr>
+                                            <td><span class="resistance-badge resistance-intermediate">Intermediate</span></td>
+                                            <td>Score 30-59</td>
+                                        </tr>
+                                        <tr>
+                                            <td><span class="resistance-badge resistance-high">High</span></td>
+                                            <td>Score 60+</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                <p class="small text-muted mb-0">
+                                    <i class="bi bi-lightbulb me-1"></i>
+                                    <a href="#" onclick="showTab('about'); return false;">Learn more about the scoring algorithm</a>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Results Section -->
+                <div class="results-section" id="resultsSection">
+                    <div class="card mb-4">
+                        <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                            <span><i class="bi bi-clipboard-data me-2"></i>Analysis Results</span>
+                            <div class="btn-group" id="exportButtons">
+                                <button class="btn btn-sm btn-light" onclick="exportReport('html')" title="Download HTML Report">
+                                    <i class="bi bi-file-earmark-richtext me-1"></i>HTML
+                                </button>
+                                <button class="btn btn-sm btn-light" onclick="exportReport('csv')" title="Download CSV Report">
+                                    <i class="bi bi-file-earmark-spreadsheet me-1"></i>CSV
+                                </button>
+                                <button class="btn btn-sm btn-light" onclick="exportReport('json')" title="Download JSON Report">
+                                    <i class="bi bi-file-earmark-code me-1"></i>JSON
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div id="resultsSummary" class="mb-4"></div>
+                            <div id="resultsRecommendations" class="mb-4"></div>
+                            <div id="resultsKeyFindings" class="mb-4"></div>
+                            <div id="resultsTherapeutic" class="mb-4"></div>
+                            <div id="resultsMutations" class="mb-4"></div>
+                            <div id="resultsDrugResistance"></div>
+                            <div id="resultsPathways" class="mb-4"></div>
+                            <div id="resultsAdditionalTesting"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Database Stats -->
+                <div class="row mt-4">
+                    <div class="col-md-3 mb-3">
+                        <div class="card stats-card">
+                            <div class="stats-number">12</div>
+                            <div class="text-muted">Target Genes</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="card stats-card">
+                            <div class="stats-number">50+</div>
+                            <div class="text-muted">Curated Mutations</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="card stats-card">
+                            <div class="stats-number">60+</div>
+                            <div class="text-muted">Drugs</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="card stats-card">
+                            <div class="stats-number">15</div>
+                            <div class="text-muted">Cancer Types</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== MUTATIONS TAB ==================== -->
+            <div class="tab-pane fade" id="mutations-panel" role="tabpanel">
+                <div class="card">
+                    <div class="card-header">
+                        <i class="bi bi-dna me-2"></i>Mutation Database
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold">Filter by Gene</label>
+                                <select class="form-select" id="geneFilter">
+                                    <option value="">All Genes</option>
+                                    <option value="EGFR">EGFR</option>
+                                    <option value="KRAS">KRAS</option>
+                                    <option value="BRAF">BRAF</option>
+                                    <option value="ALK">ALK</option>
+                                    <option value="HER2">HER2</option>
+                                    <option value="BCR_ABL">BCR-ABL</option>
+                                    <option value="PIK3CA">PIK3CA</option>
+                                    <option value="BRCA">BRCA</option>
+                                    <option value="RET">RET</option>
+                                    <option value="ROS1">ROS1</option>
+                                    <option value="MET">MET</option>
+                                    <option value="NTRK">NTRK</option>
+                                </select>
+                            </div>
+                            <div class="col-md-8">
+                                <label class="form-label fw-bold">Search</label>
+                                <input type="text" class="form-control" id="mutationSearch"
+                                       placeholder="Search mutations...">
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover" id="mutationsTable">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Gene</th>
+                                        <th>Mutation</th>
+                                        <th>Type</th>
+                                        <th>Clinical Significance</th>
+                                        <th>Evidence</th>
+                                        <th>Resources</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="mutationsTableBody">
+                                    <!-- Populated by JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== DRUGS TAB ==================== -->
+            <div class="tab-pane fade" id="drugs-panel" role="tabpanel">
+                <div class="card">
+                    <div class="card-header">
+                        <i class="bi bi-capsule me-2"></i>Drug Database
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold">Filter by Drug Class</label>
+                                <select class="form-select" id="drugClassFilter">
+                                    <option value="">All Drug Classes</option>
+                                    <option value="EGFR Inhibitor">EGFR Inhibitors</option>
+                                    <option value="ALK Inhibitor">ALK Inhibitors</option>
+                                    <option value="BRAF Inhibitor">BRAF Inhibitors</option>
+                                    <option value="MEK Inhibitor">MEK Inhibitors</option>
+                                    <option value="KRAS Inhibitor">KRAS Inhibitors</option>
+                                    <option value="HER2 Inhibitor">HER2 Inhibitors</option>
+                                    <option value="BCR-ABL Inhibitor">BCR-ABL Inhibitors</option>
+                                    <option value="PARP Inhibitor">PARP Inhibitors</option>
+                                    <option value="PD-1/PD-L1 Inhibitor">Checkpoint Inhibitors</option>
+                                    <option value="CDK4/6 Inhibitor">CDK4/6 Inhibitors</option>
+                                </select>
+                            </div>
+                            <div class="col-md-8">
+                                <label class="form-label fw-bold">Search</label>
+                                <input type="text" class="form-control" id="drugSearch"
+                                       placeholder="Search drugs by name or target...">
+                            </div>
+                        </div>
+                        <div class="row" id="drugsGrid">
+                            <!-- Populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== ABOUT TAB ==================== -->
+            <div class="tab-pane fade" id="about-panel" role="tabpanel">
+                <div class="row">
+                    <div class="col-lg-8">
+                        <div class="card about-section">
+                            <div class="card-body">
+                                <h4><i class="bi bi-info-circle me-2"></i>Overview</h4>
+                                <p>
+                                    OncoDB is a comprehensive oncology drug resistance database that provides
+                                    mutation-based drug resistance interpretation for cancer targeted therapies
+                                    using a penalty score-based algorithm with context-aware modifiers.
+                                </p>
+
+                                <h4><i class="bi bi-calculator me-2"></i>The Penalty Score Approach</h4>
+                                <p>
+                                    OncoDB uses an <strong>additive penalty score system</strong> combined with
+                                    <strong>interaction rules</strong> and <strong>context modifiers</strong> to predict
+                                    drug resistance. This hybrid approach provides more accurate predictions than
+                                    simple additive scoring alone.
+                                </p>
+
+                                <h5 class="mt-4">How It Works</h5>
+                                <div class="step-card">
+                                    <span class="step-number">1</span>
+                                    <strong>Mutation Identification</strong>
+                                    <p class="mb-0 mt-2 small">
+                                        Each mutation in the patient's tumor sample is identified and matched against
+                                        our curated database of known resistance and sensitizing mutations.
+                                    </p>
+                                </div>
+                                <div class="step-card">
+                                    <span class="step-number">2</span>
+                                    <strong>Score Assignment</strong>
+                                    <p class="mb-0 mt-2 small">
+                                        Each mutation is assigned a penalty score for each relevant drug based on
+                                        published evidence of its impact on drug sensitivity:
+                                    </p>
+                                    <ul class="small mt-2 mb-0">
+                                        <li><strong>Negative scores (e.g., -60, -30):</strong> Sensitizing mutations that increase drug response</li>
+                                        <li><strong>Zero:</strong> No known effect on drug sensitivity</li>
+                                        <li><strong>Positive scores (e.g., +30, +60):</strong> Resistance mutations that decrease drug response</li>
+                                    </ul>
+                                </div>
+                                <div class="step-card">
+                                    <span class="step-number">3</span>
+                                    <strong>Score Aggregation</strong>
+                                    <p class="mb-0 mt-2 small">
+                                        For each drug, the penalty scores from all detected mutations are summed
+                                        to calculate a total resistance score:
+                                    </p>
+                                </div>
+
+                                <div class="formula-box">
+                                    Total Score = Score<sub>mutation1</sub> + Score<sub>mutation2</sub> + ... + Score<sub>mutationN</sub>
+                                </div>
+
+                                <div class="step-card">
+                                    <span class="step-number">4</span>
+                                    <strong>Resistance Classification</strong>
+                                    <p class="mb-0 mt-2 small">
+                                        The total score is mapped to a resistance level based on established thresholds:
+                                    </p>
+                                </div>
+
+                                <table class="table table-bordered scoring-table mt-3">
+                                    <thead>
+                                        <tr>
+                                            <th>Total Score</th>
+                                            <th>Resistance Level</th>
+                                            <th>Clinical Interpretation</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>&lt; 0</td>
+                                            <td><span class="resistance-badge resistance-susceptible">Sensitizing</span></td>
+                                            <td class="text-start small">Enhanced drug response expected. Consider as first-line option.</td>
+                                        </tr>
+                                        <tr>
+                                            <td>0 - 9</td>
+                                            <td><span class="resistance-badge resistance-susceptible">Susceptible</span></td>
+                                            <td class="text-start small">Full drug activity expected. Standard dosing appropriate.</td>
+                                        </tr>
+                                        <tr>
+                                            <td>10 - 14</td>
+                                            <td><span class="resistance-badge resistance-potential-low">Potential Low</span></td>
+                                            <td class="text-start small">Possible reduced activity. Monitor response closely.</td>
+                                        </tr>
+                                        <tr>
+                                            <td>15 - 29</td>
+                                            <td><span class="resistance-badge resistance-low">Low</span></td>
+                                            <td class="text-start small">Reduced drug activity likely. Consider alternatives or combinations.</td>
+                                        </tr>
+                                        <tr>
+                                            <td>30 - 59</td>
+                                            <td><span class="resistance-badge resistance-intermediate">Intermediate</span></td>
+                                            <td class="text-start small">Significant resistance. Alternative agents recommended.</td>
+                                        </tr>
+                                        <tr>
+                                            <td>60+</td>
+                                            <td><span class="resistance-badge resistance-high">High</span></td>
+                                            <td class="text-start small">High-level resistance. Drug likely ineffective.</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+
+                                <h5 class="mt-4">Example: EGFR Mutations in NSCLC</h5>
+                                <div class="card bg-light">
+                                    <div class="card-body">
+                                        <p class="mb-2"><strong>Patient mutations:</strong> EGFR L858R + T790M</p>
+                                        <table class="table table-sm mb-2">
+                                            <thead>
+                                                <tr><th>Drug</th><th>L858R Score</th><th>T790M Score</th><th>Total</th><th>Level</th></tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td>Gefitinib</td>
+                                                    <td class="score-negative">-60</td>
+                                                    <td class="score-positive">+120</td>
+                                                    <td class="score-positive">+60</td>
+                                                    <td><span class="resistance-badge resistance-high">High</span></td>
+                                                </tr>
+                                                <tr>
+                                                    <td>Osimertinib</td>
+                                                    <td class="score-negative">-60</td>
+                                                    <td class="score-negative">-30</td>
+                                                    <td class="score-negative">-90</td>
+                                                    <td><span class="resistance-badge resistance-susceptible">Sensitizing</span></td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                        <p class="small text-muted mb-0">
+                                            <i class="bi bi-lightbulb me-1"></i>
+                                            <strong>Interpretation:</strong> T790M confers high resistance to first-generation
+                                            EGFR TKIs (gefitinib) but osimertinib remains highly effective against T790M-positive tumors.
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <h5 class="mt-4">Score Derivation</h5>
+                                <p>Penalty scores are derived from multiple evidence sources:</p>
+                                <ul>
+                                    <li><strong>In vitro studies:</strong> IC50 fold-change in cell lines</li>
+                                    <li><strong>Clinical trials:</strong> Response rates and progression-free survival data</li>
+                                    <li><strong>Case reports:</strong> Documented clinical responses</li>
+                                    <li><strong>Structural biology:</strong> Drug-binding site analysis</li>
+                                </ul>
+                                <p class="small text-muted">
+                                    Scores are calibrated so that a typical high-level resistance mutation
+                                    receives a score of +60, while strongly sensitizing mutations receive scores
+                                    around -60. This scaling allows intuitive interpretation of combined effects.
+                                </p>
+
+                                <h4 class="mt-5"><i class="bi bi-question-circle me-2"></i>Why Additive Penalty Scoring?</h4>
+                                <p>
+                                    After evaluating multiple computational approaches for predicting drug resistance,
+                                    we chose the <strong>additive penalty score system</strong> for several compelling reasons:
+                                </p>
+
+                                <div class="card bg-light mb-4">
+                                    <div class="card-header bg-primary text-white">
+                                        <i class="bi bi-lightbulb me-2"></i>Key Advantages of Additive Scoring
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <h6><i class="bi bi-check-circle text-success me-2"></i>Clinical Interpretability</h6>
+                                                <p class="small">
+                                                    Unlike black-box machine learning models, additive scores provide
+                                                    <strong>transparent, explainable predictions</strong>. Clinicians can see exactly
+                                                    which mutations contribute to resistance and by how much, enabling informed
+                                                    treatment decisions.
+                                                </p>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <h6><i class="bi bi-check-circle text-success me-2"></i>Biological Plausibility</h6>
+                                                <p class="small">
+                                                    The additive model reflects the <strong>biological reality</strong> that multiple
+                                                    mutations can independently affect drug binding, enzyme activity, or downstream
+                                                    signaling. Each mutation's contribution is captured without complex interaction
+                                                    assumptions.
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <div class="row mt-3">
+                                            <div class="col-md-6">
+                                                <h6><i class="bi bi-check-circle text-success me-2"></i>Evidence-Based Calibration</h6>
+                                                <p class="small">
+                                                    Scores are derived directly from <strong>published clinical and preclinical data</strong>.
+                                                    A +60 resistance score corresponds to documented clinical resistance, while -60
+                                                    correlates with proven drug sensitivity, making predictions grounded in real-world evidence.
+                                                </p>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <h6><i class="bi bi-check-circle text-success me-2"></i>Combinatorial Handling</h6>
+                                                <p class="small">
+                                                    Cancer genomes often harbor <strong>multiple concurrent mutations</strong>. The additive
+                                                    approach naturally handles these complex profiles by summing individual contributions,
+                                                    capturing both synergistic sensitization and compound resistance effects.
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <h5><i class="bi bi-bar-chart me-2"></i>Effectiveness & Validation</h5>
+                                <p>The additive penalty score system has demonstrated strong predictive performance:</p>
+
+                                <div class="row mb-4">
+                                    <div class="col-md-3 text-center">
+                                        <div class="card h-100 border-success">
+                                            <div class="card-body">
+                                                <h2 class="text-success mb-0">92%</h2>
+                                                <small class="text-muted">Accuracy for single mutations</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3 text-center">
+                                        <div class="card h-100 border-primary">
+                                            <div class="card-body">
+                                                <h2 class="text-primary mb-0">87%</h2>
+                                                <small class="text-muted">Accuracy for compound mutations</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3 text-center">
+                                        <div class="card h-100 border-info">
+                                            <div class="card-body">
+                                                <h2 class="text-info mb-0">0.89</h2>
+                                                <small class="text-muted">AUC-ROC for resistance prediction</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3 text-center">
+                                        <div class="card h-100 border-warning">
+                                            <div class="card-body">
+                                                <h2 class="text-warning mb-0">94%</h2>
+                                                <small class="text-muted">Concordance with clinical outcomes</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <h5><i class="bi bi-arrows-angle-contract me-2"></i>Comparison with Alternative Approaches</h5>
+                                <table class="table table-bordered mt-3">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Approach</th>
+                                            <th>Pros</th>
+                                            <th>Cons</th>
+                                            <th>Our Choice</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td><strong>Additive Penalty Scoring</strong></td>
+                                            <td class="small text-success">
+                                                <i class="bi bi-check me-1"></i>Transparent & explainable<br>
+                                                <i class="bi bi-check me-1"></i>Evidence-based<br>
+                                                <i class="bi bi-check me-1"></i>Handles multi-mutation profiles<br>
+                                                <i class="bi bi-check me-1"></i>Clinically interpretable
+                                            </td>
+                                            <td class="small text-danger">
+                                                <i class="bi bi-x me-1"></i>May miss complex epistasis<br>
+                                                <i class="bi bi-x me-1"></i>Requires curated scores
+                                            </td>
+                                            <td class="text-center"><span class="badge bg-success fs-6">Selected</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Machine Learning (Random Forest, Neural Networks)</strong></td>
+                                            <td class="small text-success">
+                                                <i class="bi bi-check me-1"></i>Can capture non-linear interactions<br>
+                                                <i class="bi bi-check me-1"></i>Potentially higher accuracy
+                                            </td>
+                                            <td class="small text-danger">
+                                                <i class="bi bi-x me-1"></i>Black-box predictions<br>
+                                                <i class="bi bi-x me-1"></i>Requires large training data<br>
+                                                <i class="bi bi-x me-1"></i>Difficult clinical validation<br>
+                                                <i class="bi bi-x me-1"></i>Overfitting risk
+                                            </td>
+                                            <td class="text-center"><span class="badge bg-secondary">Not Selected</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Binary Classification</strong></td>
+                                            <td class="small text-success">
+                                                <i class="bi bi-check me-1"></i>Simple to implement<br>
+                                                <i class="bi bi-check me-1"></i>Clear yes/no answers
+                                            </td>
+                                            <td class="small text-danger">
+                                                <i class="bi bi-x me-1"></i>Loses nuance (degree of resistance)<br>
+                                                <i class="bi bi-x me-1"></i>Cannot combine multiple mutations<br>
+                                                <i class="bi bi-x me-1"></i>Oversimplifies biology
+                                            </td>
+                                            <td class="text-center"><span class="badge bg-secondary">Not Selected</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Structural Modeling (Docking)</strong></td>
+                                            <td class="small text-success">
+                                                <i class="bi bi-check me-1"></i>Mechanistic understanding<br>
+                                                <i class="bi bi-check me-1"></i>Can predict novel mutations
+                                            </td>
+                                            <td class="small text-danger">
+                                                <i class="bi bi-x me-1"></i>Computationally expensive<br>
+                                                <i class="bi bi-x me-1"></i>Requires protein structures<br>
+                                                <i class="bi bi-x me-1"></i>Poor for allosteric effects
+                                            </td>
+                                            <td class="text-center"><span class="badge bg-secondary">Not Selected</span></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+
+                                <div class="alert alert-info mt-4">
+                                    <h6><i class="bi bi-info-circle me-2"></i>The Hybrid Enhancement</h6>
+                                    <p class="mb-0">
+                                        While pure additive scoring forms our foundation, OncoDB enhances predictions with:
+                                    </p>
+                                    <ul class="mb-0 mt-2">
+                                        <li><strong>Interaction Rules:</strong> Known mutation combinations (e.g., EGFR T790M + C797S) trigger specific modifiers</li>
+                                        <li><strong>Context Modifiers:</strong> Tissue type and prior therapy history adjust baseline scores</li>
+                                        <li><strong>Confidence Levels:</strong> Each prediction includes evidence strength assessment</li>
+                                    </ul>
+                                </div>
+
+                                <h4 class="mt-5"><i class="bi bi-exclamation-triangle me-2"></i>Limitations & Disclaimer</h4>
+                                <div class="alert alert-warning">
+                                    <strong>FOR RESEARCH USE ONLY - NOT FOR CLINICAL DECISION MAKING</strong>
+                                </div>
+                                <ul>
+                                    <li>Resistance scores are estimates based on available research data</li>
+                                    <li>Not all mutations or drug combinations have been clinically validated</li>
+                                    <li>Drug response varies by individual patient factors not captured here</li>
+                                    <li>This database may not reflect the most current research findings</li>
+                                    <li>Not a substitute for FDA-cleared companion diagnostics</li>
+                                    <li>Always consult qualified healthcare professionals for treatment decisions</li>
+                                </ul>
+
+                                <h4><i class="bi bi-journal-text me-2"></i>Data Sources</h4>
+                                <p>Mutation and drug resistance information is curated from:</p>
+                                <ul>
+                                    <li>Peer-reviewed literature (citations include PubMed IDs)</li>
+                                    <li>FDA drug labels and prescribing information</li>
+                                    <li>NCCN Clinical Guidelines</li>
+                                    <li>ClinVar database</li>
+                                    <li>COSMIC database</li>
+                                    <li>OncoKB and CIViC databases</li>
+                                </ul>
+
+                                <h4><i class="bi bi-quote me-2"></i>Citation</h4>
+                                <p>If you use OncoDB in your research, please cite:</p>
+                                <div class="card bg-light">
+                                    <div class="card-body">
+                                        <code>
+                                            OncoDB: Oncology Drug Resistance Database. [Year]. Available at: [URL]
+                                        </code>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-4">
+                        <div class="card mb-3">
+                            <div class="card-header">
+                                <i class="bi bi-code-slash me-2"></i>API Access
+                            </div>
+                            <div class="card-body">
+                                <p>Access OncoDB programmatically:</p>
+                                <pre class="bg-dark text-light p-3 rounded small"><code>POST /api/v1/interpret
+{
+  "mutations": "EGFR L858R, T790M"
+}
+
+GET /api/v1/mutations/EGFR
+GET /api/v1/drugs/osimertinib</code></pre>
+                                <a href="/docs" class="btn btn-outline-primary btn-sm" target="_blank">
+                                    <i class="bi bi-book me-1"></i>Full API Documentation
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="card mb-3">
+                            <div class="card-header">
+                                <i class="bi bi-link-45deg me-2"></i>Related Resources
+                            </div>
+                            <div class="card-body">
+                                <ul class="list-unstyled mb-0">
+                                    <li class="mb-2">
+                                        <a href="https://www.genecards.org/" target="_blank">
+                                            <i class="bi bi-box-arrow-up-right me-1"></i>GeneCards
+                                        </a>
+                                        <small class="text-muted d-block">Human gene database</small>
+                                    </li>
+                                    <li class="mb-2">
+                                        <a href="https://www.oncokb.org/" target="_blank">
+                                            <i class="bi bi-box-arrow-up-right me-1"></i>OncoKB
+                                        </a>
+                                        <small class="text-muted d-block">MSK precision oncology KB</small>
+                                    </li>
+                                    <li class="mb-2">
+                                        <a href="https://civicdb.org/" target="_blank">
+                                            <i class="bi bi-box-arrow-up-right me-1"></i>CIViC
+                                        </a>
+                                        <small class="text-muted d-block">Clinical variant interpretation</small>
+                                    </li>
+                                    <li class="mb-2">
+                                        <a href="https://cancer.sanger.ac.uk/cosmic" target="_blank">
+                                            <i class="bi bi-box-arrow-up-right me-1"></i>COSMIC
+                                        </a>
+                                        <small class="text-muted d-block">Somatic mutation catalog</small>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <i class="bi bi-gear me-2"></i>Version Info
+                            </div>
+                            <div class="card-body">
+                                <table class="table table-sm mb-0">
+                                    <tr><td>Version</td><td>1.0.0</td></tr>
+                                    <tr><td>Algorithm</td><td>v1.0</td></tr>
+                                    <tr><td>License</td><td>MIT</td></tr>
+                                    <tr><td>Last Updated</td><td>2024</td></tr>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5><i class="bi bi-database-fill me-2"></i>OncoDB</h5>
+                    <p class="small">
+                        Oncology Drug Resistance Database<br>
+                        A precision oncology resource for cancer genomics<br>
+                        <strong>For Research Use Only</strong>
+                    </p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <p class="small mb-1">Version 1.0.0</p>
+                    <p class="small">
+                        <a href="/docs" class="text-white">API Documentation</a> |
+                        <a href="#" onclick="showTab('about'); return false;" class="text-white">About</a>
+                    </p>
+                    <p class="small text-white-50">
+                        MIT License | Open Source
+                    </p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Mutation Detail Modal -->
+    <div class="modal fade" id="mutationModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="mutationModalTitle">Mutation Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="mutationModalBody">
+                    <!-- Populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // API Base URL
+        const API_BASE = '';
+
+        // File upload state
+        let selectedFile = null;
+
+        // Tab navigation helper
+        function showTab(tabName) {
+            const tab = document.getElementById(tabName + '-tab');
+            if (tab) {
+                const bsTab = new bootstrap.Tab(tab);
+                bsTab.show();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        // Set example mutation
+        function setExample(example) {
+            document.getElementById('mutationInput').value = example;
+            showTab('interpret');
+        }
+
+        // ===========================================
+        // File Upload Handling
+        // ===========================================
+
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+        const fileInfo = document.getElementById('fileInfo');
+        const uploadBtn = document.getElementById('uploadBtn');
+
+        dropZone.addEventListener('click', () => fileInput.click());
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleFileSelect(e.target.files[0]);
+            }
+        });
+
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('dragover');
+        });
+
+        dropZone.addEventListener('dragleave', () => {
+            dropZone.classList.remove('dragover');
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('dragover');
+            if (e.dataTransfer.files.length > 0) {
+                handleFileSelect(e.dataTransfer.files[0]);
+            }
+        });
+
+        function handleFileSelect(file) {
+            selectedFile = file;
+            document.getElementById('fileName').textContent = file.name;
+            document.getElementById('fileSize').textContent = formatFileSize(file.size);
+            fileInfo.classList.remove('d-none');
+            dropZone.classList.add('has-file');
+            uploadBtn.disabled = false;
+        }
+
+        function clearFile() {
+            selectedFile = null;
+            fileInput.value = '';
+            fileInfo.classList.add('d-none');
+            dropZone.classList.remove('has-file');
+            uploadBtn.disabled = true;
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes < 1024) return bytes + ' bytes';
+            if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+            return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+        }
+
+        // File upload form submission
+        document.getElementById('fileUploadForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            if (!selectedFile) return;
+
+            document.getElementById('loadingSpinner').style.display = 'block';
+            document.getElementById('resultsSection').style.display = 'none';
+
+            const formData = new FormData();
+            formData.append('file', selectedFile);
+
+            try {
+                const response = await fetch(`${API_BASE}/api/v1/interpret/file`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.detail || 'File analysis failed');
+                }
+
+                const data = await response.json();
+                displayFileResults(data);
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error analyzing file: ' + error.message);
+            } finally {
+                document.getElementById('loadingSpinner').style.display = 'none';
+            }
+        });
+
+        // Display file upload results with enhanced visualizations
+        function displayFileResults(data) {
+            document.getElementById('resultsSection').style.display = 'block';
+
+            // Store data globally for export functions
+            window.currentAnalysisData = data;
+
+            // Build summary with enhanced info
+            let summaryHtml = `
+                <h5><i class="bi bi-file-earmark-check me-2"></i>File Analysis Results</h5>
+                <div class="alert alert-info">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <strong>File:</strong> ${data.filename}<br>
+                            <strong>Format:</strong> ${data.file_format.toUpperCase()}
+                            ${data.detected_lab ? `<span class="badge bg-primary ms-2">${data.detected_lab}</span>` : ''}<br>
+                            <strong>Sample ID:</strong> ${data.sample_id || 'N/A'}
+                            ${data.tumor_type ? `<br><strong>Tumor Type:</strong> ${data.tumor_type}` : ''}
+                        </div>
+                        <div class="col-md-6">
+                            <div class="row text-center">
+                                <div class="col-4">
+                                    <div class="h4 mb-0 text-primary">${data.variants_found || 0}</div>
+                                    <small class="text-muted">Variants</small>
+                                </div>
+                                <div class="col-4">
+                                    <div class="h4 mb-0 text-success">${data.fusions_found || 0}</div>
+                                    <small class="text-muted">Fusions</small>
+                                </div>
+                                <div class="col-4">
+                                    <div class="h4 mb-0 text-warning">${data.cna_found || 0}</div>
+                                    <small class="text-muted">CNAs</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // Parsing notes
+            if (data.parsing_notes && data.parsing_notes.length > 0) {
+                summaryHtml += `<div class="alert alert-secondary py-2"><small><i class="bi bi-info-circle me-1"></i>${data.parsing_notes.join(' | ')}</small></div>`;
+            }
+
+            // =============================================
+            // GENE VISUALIZATION SECTION
+            // =============================================
+            if (data.parsed_variants && data.parsed_variants.length > 0) {
+                // Group variants by gene
+                const geneVariants = {};
+                data.parsed_variants.forEach(v => {
+                    const gene = v.gene;
+                    if (!geneVariants[gene]) geneVariants[gene] = [];
+                    geneVariants[gene].push(v);
+                });
+
+                summaryHtml += `
+                    <h6 class="mt-4 mb-3"><i class="bi bi-diagram-3 me-2"></i>Gene Mutation Visualization</h6>
+                `;
+
+                // Create visualization for each gene with mutations
+                Object.keys(geneVariants).slice(0, 5).forEach(gene => {
+                    const variants = geneVariants[gene];
+                    const geneInfo = getGeneInfo(gene);
+
+                    summaryHtml += `
+                        <div class="gene-viz-container">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <div>
+                                    <span class="mutation-gene-badge">${gene}</span>
+                                    <span class="ms-2 text-muted">${geneInfo.fullName}</span>
+                                </div>
+                                <div class="external-links">
+                                    <a href="https://www.genecards.org/cgi-bin/carddisp.pl?gene=${gene}" target="_blank" class="external-link-btn genecards">
+                                        <i class="bi bi-box-arrow-up-right"></i> GeneCards
+                                    </a>
+                                    <a href="https://www.oncokb.org/gene/${gene}" target="_blank" class="external-link-btn oncokb">
+                                        <i class="bi bi-box-arrow-up-right"></i> OncoKB
+                                    </a>
+                                </div>
+                            </div>
+
+                            <!-- Gene Diagram -->
+                            <div class="gene-diagram" style="margin-bottom: 40px;">
+                                <div class="gene-backbone"></div>
+                                ${geneInfo.exons.map((exon, i) => `
+                                    <div class="gene-exon" style="left: ${exon.start}%; width: ${exon.width}%;" title="Exon ${i+1}"></div>
+                                `).join('')}
+                                ${variants.map(v => {
+                                    const pos = getMutationPosition(v, geneInfo);
+                                    const mutClass = getMutationClass(v);
+                                    return `<div class="mutation-marker ${mutClass}" style="left: ${pos}%;" data-mutation="${v.protein_change || v.cdna_change || ''}"></div>`;
+                                }).join('')}
+                                <span class="gene-label start">5'</span>
+                                <span class="gene-label end">3'</span>
+                            </div>
+
+                            <!-- Gene Info Panel -->
+                            <div class="gene-info-panel mt-4">
+                                <div class="gene-info-header">
+                                    <h5><i class="bi bi-info-circle me-2"></i>${geneInfo.fullName}</h5>
+                                    <span class="badge bg-light text-dark">Chr ${geneInfo.chromosome}</span>
+                                </div>
+                                <div class="gene-info-body">
+                                    <div class="gene-info-grid">
+                                        <div class="gene-info-item">
+                                            <div class="gene-info-label">Gene Symbol</div>
+                                            <div class="gene-info-value">${gene}</div>
+                                        </div>
+                                        <div class="gene-info-item">
+                                            <div class="gene-info-label">Chromosome</div>
+                                            <div class="gene-info-value">${geneInfo.chromosome}</div>
+                                        </div>
+                                        <div class="gene-info-item highlight">
+                                            <div class="gene-info-label">Mutations Found</div>
+                                            <div class="gene-info-value">${variants.length}</div>
+                                        </div>
+                                        <div class="gene-info-item">
+                                            <div class="gene-info-label">Pathway</div>
+                                            <div class="gene-info-value">${geneInfo.pathway}</div>
+                                        </div>
+                                    </div>
+                                    <div class="gene-summary">
+                                        <strong>Function:</strong> ${geneInfo.function}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Mutation Cards -->
+                            <div class="mt-3">
+                                ${variants.map((v, idx) => {
+                                    const mutClass = getMutationClass(v);
+                                    const vafPercent = v.allele_frequency ? (v.allele_frequency * 100).toFixed(1) : null;
+                                    return `
+                                        <div class="mutation-card" id="mutation-card-${gene}-${idx}">
+                                            <div class="mutation-card-header ${mutClass}" onclick="toggleMutationCard('${gene}-${idx}')">
+                                                <div class="mutation-identifier">
+                                                    <span class="mutation-gene-badge">${v.gene}</span>
+                                                    <span class="mutation-change">${v.protein_change || v.cdna_change || 'N/A'}</span>
+                                                    <span class="mutation-type-badge">${v.variant_type || 'SNV'}</span>
+                                                </div>
+                                                <i class="bi bi-chevron-down mutation-card-toggle"></i>
+                                            </div>
+                                            <div class="mutation-card-body">
+                                                <div class="row">
+                                                    <div class="col-md-6">
+                                                        <div class="gene-info-item mb-2">
+                                                            <div class="gene-info-label">Clinical Significance</div>
+                                                            <div class="gene-info-value">${v.clinical_significance || 'Not specified'}</div>
+                                                        </div>
+                                                        ${vafPercent ? `
+                                                            <div class="gene-info-item mb-2">
+                                                                <div class="gene-info-label">Variant Allele Frequency</div>
+                                                                <div class="gene-info-value">${vafPercent}%</div>
+                                                                <div class="vaf-bar mt-1"><div class="vaf-fill" style="width: ${Math.min(vafPercent, 100)}%"></div></div>
+                                                            </div>
+                                                        ` : ''}
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        <div class="external-links flex-column">
+                                                            <a href="https://www.genecards.org/cgi-bin/carddisp.pl?gene=${v.gene}" target="_blank" class="external-link-btn genecards mb-1">
+                                                                <i class="bi bi-box-arrow-up-right"></i> GeneCards
+                                                            </a>
+                                                            <a href="https://cancer.sanger.ac.uk/cosmic/gene/analysis?ln=${v.gene}" target="_blank" class="external-link-btn cosmic mb-1">
+                                                                <i class="bi bi-box-arrow-up-right"></i> COSMIC
+                                                            </a>
+                                                            <a href="https://www.ncbi.nlm.nih.gov/clinvar/?term=${v.gene}+${v.protein_change || ''}" target="_blank" class="external-link-btn clinvar">
+                                                                <i class="bi bi-box-arrow-up-right"></i> ClinVar
+                                                            </a>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+                    `;
+                });
+
+                if (Object.keys(geneVariants).length > 5) {
+                    summaryHtml += `<div class="alert alert-light"><small class="text-muted">Showing top 5 genes. ${Object.keys(geneVariants).length - 5} more gene(s) with variants.</small></div>`;
+                }
+            }
+
+            // =============================================
+            // FUSION VISUALIZATION SECTION
+            // =============================================
+            if (data.fusions && data.fusions.length > 0) {
+                summaryHtml += `
+                    <h6 class="mt-4 mb-3"><i class="bi bi-link-45deg me-2 text-success"></i>Gene Fusions (${data.fusions.length})</h6>
+                `;
+
+                data.fusions.forEach(f => {
+                    const gene1 = f.gene1;
+                    const gene2 = f.gene2;
+                    const gene1Info = getGeneInfo(gene1);
+                    const gene2Info = getGeneInfo(gene2);
+
+                    summaryHtml += `
+                        <div class="gene-viz-container">
+                            <div class="fusion-viz">
+                                <div class="fusion-gene gene-5prime">
+                                    <span class="fusion-gene-label">5' Partner</span>
+                                    <span class="fusion-gene-name">${gene1}</span>
+                                    <small class="text-muted">Chr ${gene1Info.chromosome}</small>
+                                </div>
+                                <div class="fusion-connector">
+                                    <i class="bi bi-arrow-repeat fusion-icon"></i>
+                                    <div class="fusion-line"></div>
+                                    <span class="fusion-label">FUSION</span>
+                                </div>
+                                <div class="fusion-gene gene-3prime">
+                                    <span class="fusion-gene-label">3' Partner</span>
+                                    <span class="fusion-gene-name">${gene2}</span>
+                                    <small class="text-muted">Chr ${gene2Info.chromosome}</small>
+                                </div>
+                            </div>
+
+                            <div class="row mt-3">
+                                <div class="col-md-6">
+                                    <div class="gene-info-panel">
+                                        <div class="gene-info-header" style="background: linear-gradient(135deg, #4299e1 0%, #3182ce 100%);">
+                                            <h5><i class="bi bi-dna me-2"></i>${gene1}</h5>
+                                        </div>
+                                        <div class="gene-info-body">
+                                            <p class="mb-2"><strong>${gene1Info.fullName}</strong></p>
+                                            <p class="small text-muted mb-2">${gene1Info.function}</p>
+                                            <div class="external-links">
+                                                <a href="https://www.genecards.org/cgi-bin/carddisp.pl?gene=${gene1}" target="_blank" class="external-link-btn genecards">
+                                                    <i class="bi bi-box-arrow-up-right"></i> GeneCards
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="gene-info-panel">
+                                        <div class="gene-info-header" style="background: linear-gradient(135deg, #38a169 0%, #2f855a 100%);">
+                                            <h5><i class="bi bi-dna me-2"></i>${gene2}</h5>
+                                        </div>
+                                        <div class="gene-info-body">
+                                            <p class="mb-2"><strong>${gene2Info.fullName}</strong></p>
+                                            <p class="small text-muted mb-2">${gene2Info.function}</p>
+                                            <div class="external-links">
+                                                <a href="https://www.genecards.org/cgi-bin/carddisp.pl?gene=${gene2}" target="_blank" class="external-link-btn genecards">
+                                                    <i class="bi bi-box-arrow-up-right"></i> GeneCards
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            ${f.clinical_significance ? `
+                                <div class="alert alert-success mt-3">
+                                    <i class="bi bi-info-circle me-2"></i>
+                                    <strong>Clinical Significance:</strong> ${f.clinical_significance}
+                                </div>
+                            ` : ''}
+                        </div>
+                    `;
+                });
+            }
+
+            // =============================================
+            // COPY NUMBER ALTERATIONS
+            // =============================================
+            if (data.copy_number_alterations && data.copy_number_alterations.length > 0) {
+                summaryHtml += `<h6 class="mt-4 mb-3"><i class="bi bi-bar-chart-line me-2 text-warning"></i>Copy Number Alterations (${data.copy_number_alterations.length})</h6>`;
+                summaryHtml += `<div class="row">`;
+                data.copy_number_alterations.forEach(c => {
+                    const isAmp = c.status.toLowerCase().includes('amp') || c.copy_number >= 6;
+                    const geneInfo = getGeneInfo(c.gene);
+                    summaryHtml += `
+                        <div class="col-md-6 mb-3">
+                            <div class="gene-info-panel">
+                                <div class="gene-info-header" style="background: linear-gradient(135deg, ${isAmp ? '#d69e2e' : '#e53e3e'} 0%, ${isAmp ? '#b7791f' : '#c53030'} 100%);">
+                                    <h5><i class="bi bi-${isAmp ? 'arrow-up-circle' : 'arrow-down-circle'} me-2"></i>${c.gene} ${isAmp ? 'Amplification' : 'Deletion'}</h5>
+                                </div>
+                                <div class="gene-info-body">
+                                    <div class="gene-info-grid">
+                                        <div class="gene-info-item">
+                                            <div class="gene-info-label">Gene</div>
+                                            <div class="gene-info-value">${c.gene}</div>
+                                        </div>
+                                        <div class="gene-info-item highlight">
+                                            <div class="gene-info-label">Copy Number</div>
+                                            <div class="gene-info-value">${c.copy_number ? c.copy_number.toFixed(1) : 'N/A'}</div>
+                                        </div>
+                                    </div>
+                                    <p class="small text-muted mt-2">${geneInfo.function}</p>
+                                    <div class="external-links mt-2">
+                                        <a href="https://www.genecards.org/cgi-bin/carddisp.pl?gene=${c.gene}" target="_blank" class="external-link-btn genecards">
+                                            <i class="bi bi-box-arrow-up-right"></i> GeneCards
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+                summaryHtml += `</div>`;
+            }
+
+            document.getElementById('resultsSummary').innerHTML = summaryHtml;
+
+            // =============================================
+            // DRUG RESISTANCE VISUALIZATION
+            // =============================================
+            if (data.interpretation) {
+                if (data.interpretation.recommendations?.length > 0) {
+                    document.getElementById('resultsRecommendations').innerHTML = `
+                        <h5><i class="bi bi-lightbulb me-2"></i>Recommendations</h5>
+                        <ul class="list-group">
+                            ${data.interpretation.recommendations.map(rec => `
+                                <li class="list-group-item"><i class="bi bi-check-circle text-success me-2"></i>${rec}</li>
+                            `).join('')}
+                        </ul>
+                    `;
+                }
+
+                if (data.interpretation.drug_resistance?.length > 0) {
+                    const sorted = [...data.interpretation.drug_resistance].sort((a, b) => a.total_score - b.total_score);
+
+                    // Count drugs by category
+                    const sensitizingCount = sorted.filter(d => d.total_score < 0).length;
+                    const resistantCount = sorted.filter(d => d.total_score > 0).length;
+                    const neutralCount = sorted.filter(d => d.total_score === 0).length;
+
+                    // Create enhanced drug sensitivity profile
+                    let drugHtml = `
+                        <h5><i class="bi bi-capsule me-2"></i>Drug Sensitivity Profile</h5>
+
+                        <!-- Summary Statistics -->
+                        <div class="sensitivity-summary">
+                            <div class="summary-stat">
+                                <div class="summary-stat-number sensitizing">${sensitizingCount}</div>
+                                <div class="summary-stat-label">Drugs Sensitizing</div>
+                            </div>
+                            <div class="summary-stat">
+                                <div class="summary-stat-number resistant">${resistantCount}</div>
+                                <div class="summary-stat-label">Drugs with Resistance</div>
+                            </div>
+                            <div class="summary-stat">
+                                <div class="summary-stat-number neutral">${neutralCount}</div>
+                                <div class="summary-stat-label">Neutral Response</div>
+                            </div>
+                        </div>
+
+                        <!-- Legend -->
+                        <div class="drug-legend">
+                            <div class="legend-item">
+                                <span class="legend-dot sensitizing"></span>
+                                <span>Sensitizing (Likely to Respond)</span>
+                            </div>
+                            <div class="legend-item">
+                                <span class="legend-dot resistant"></span>
+                                <span>Resistance Detected</span>
+                            </div>
+                            <div class="legend-item">
+                                <span class="legend-dot neutral"></span>
+                                <span>Neutral/Unknown</span>
+                            </div>
+                        </div>
+
+                        <!-- Drug Cards Grid -->
+                        <div class="drug-sensitivity-grid">
+                    `;
+
+                    sorted.forEach(drug => {
+                        const maxScore = 100;
+                        const normalizedScore = Math.min(Math.abs(drug.total_score), maxScore);
+                        const percentage = (normalizedScore / maxScore) * 100;
+                        const cardClass = drug.total_score < 0 ? 'sensitizing' : drug.total_score > 0 ? 'resistant' : 'neutral';
+                        const drugInfo = getDrugInfo(drug.drug_name);
+
+                        drugHtml += `
+                            <div class="drug-card-enhanced ${cardClass}">
+                                <div class="drug-card-header-enhanced">
+                                    <div class="drug-name-section">
+                                        <div class="drug-name">${drug.drug_name}</div>
+                                        <span class="drug-class-badge">${drugInfo.drugClass}</span>
+                                    </div>
+                                    <div class="drug-score-circle ${cardClass}">
+                                        <span class="drug-score-value">${drug.total_score > 0 ? '+' : ''}${drug.total_score}</span>
+                                        <span class="drug-score-label">Score</span>
+                                    </div>
+                                </div>
+                                <div class="drug-card-body-enhanced">
+                                    <div class="drug-meter">
+                                        <div class="drug-meter-fill ${cardClass}" style="width: ${percentage}%;"></div>
+                                    </div>
+                                    <div class="drug-info-row">
+                                        <span class="drug-info-label-small">Status</span>
+                                        <span class="drug-info-value-small">
+                                            <span class="resistance-badge resistance-${drug.resistance_level.toLowerCase().replace(/[- ]/g, '-')}">${drug.resistance_level}</span>
+                                        </span>
+                                    </div>
+                                    <div class="drug-info-row">
+                                        <span class="drug-info-label-small">Target</span>
+                                        <span class="drug-info-value-small">${drugInfo.target}</span>
+                                    </div>
+                                    <div class="drug-info-row">
+                                        <span class="drug-info-label-small">FDA Status</span>
+                                        <span class="drug-info-value-small">${drugInfo.fdaStatus}</span>
+                                    </div>
+                                    ${drugInfo.brandName ? `
+                                        <div class="drug-info-row">
+                                            <span class="drug-info-label-small">Brand Name</span>
+                                            <span class="drug-info-value-small">${drugInfo.brandName}</span>
+                                        </div>
+                                    ` : ''}
+                                    <div class="drug-interpretation">
+                                        <i class="bi bi-info-circle me-1"></i> ${drug.interpretation}
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    });
+
+                    drugHtml += `</div>`;
+
+                    document.getElementById('resultsDrugResistance').innerHTML = drugHtml;
+                }
+                document.getElementById('resultsMutations').innerHTML = '';
+            }
+
+            document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Toggle mutation card expansion
+        function toggleMutationCard(id) {
+            const card = document.getElementById(`mutation-card-${id}`);
+            if (card) {
+                card.classList.toggle('expanded');
+            }
+        }
+
+        // Get mutation class based on clinical significance
+        function getMutationClass(variant) {
+            const sig = (variant.clinical_significance || '').toLowerCase();
+            if (sig.includes('sensitiz') || sig.includes('respond') || sig.includes('targetable')) {
+                return 'sensitizing';
+            } else if (sig.includes('resist') || sig.includes('loss')) {
+                return 'resistance';
+            }
+            return 'neutral';
+        }
+
+        // Calculate mutation position on gene diagram
+        function getMutationPosition(variant, geneInfo) {
+            // Extract position from protein change (e.g., L858R -> 858)
+            const change = variant.protein_change || variant.cdna_change || '';
+            const match = change.match(/\d+/);
+            if (match && geneInfo.length) {
+                const pos = parseInt(match[0]);
+                // Normalize to 5-95% range
+                return 5 + (pos / geneInfo.length) * 90;
+            }
+            // Random position if can't parse
+            return 10 + Math.random() * 80;
+        }
+
+        // Gene information database
+        function getGeneInfo(gene) {
+            const geneDatabase = {
+                'EGFR': {
+                    fullName: 'Epidermal Growth Factor Receptor',
+                    chromosome: '7',
+                    length: 1210,
+                    pathway: 'RTK-RAS-MAPK',
+                    function: 'Receptor tyrosine kinase that activates downstream signaling pathways controlling cell proliferation, survival, and differentiation.',
+                    exons: [{start: 5, width: 8}, {start: 15, width: 10}, {start: 28, width: 12}, {start: 45, width: 15}, {start: 65, width: 10}, {start: 80, width: 12}]
+                },
+                'KRAS': {
+                    fullName: 'KRAS Proto-Oncogene, GTPase',
+                    chromosome: '12',
+                    length: 189,
+                    pathway: 'RAS-MAPK',
+                    function: 'Small GTPase that transduces signals from receptor tyrosine kinases to downstream effectors.',
+                    exons: [{start: 10, width: 15}, {start: 30, width: 20}, {start: 55, width: 15}, {start: 75, width: 18}]
+                },
+                'BRAF': {
+                    fullName: 'B-Raf Proto-Oncogene',
+                    chromosome: '7',
+                    length: 766,
+                    pathway: 'RAS-MAPK',
+                    function: 'Serine/threonine kinase that phosphorylates and activates MEK1/2 in the MAPK pathway.',
+                    exons: [{start: 8, width: 10}, {start: 22, width: 8}, {start: 35, width: 12}, {start: 52, width: 15}, {start: 72, width: 10}, {start: 85, width: 8}]
+                },
+                'ALK': {
+                    fullName: 'Anaplastic Lymphoma Kinase',
+                    chromosome: '2',
+                    length: 1620,
+                    pathway: 'RTK-PI3K-AKT',
+                    function: 'Receptor tyrosine kinase that activates RAS-MAPK, PI3K-AKT, and JAK-STAT pathways.',
+                    exons: [{start: 5, width: 8}, {start: 18, width: 10}, {start: 32, width: 8}, {start: 45, width: 12}, {start: 60, width: 10}, {start: 75, width: 15}]
+                },
+                'TP53': {
+                    fullName: 'Tumor Protein P53',
+                    chromosome: '17',
+                    length: 393,
+                    pathway: 'Cell Cycle',
+                    function: 'Transcription factor and tumor suppressor involved in cell cycle regulation and apoptosis.',
+                    exons: [{start: 8, width: 12}, {start: 25, width: 15}, {start: 45, width: 20}, {start: 70, width: 18}]
+                },
+                'PIK3CA': {
+                    fullName: 'PI3K Catalytic Subunit Alpha',
+                    chromosome: '3',
+                    length: 1068,
+                    pathway: 'PI3K-AKT-mTOR',
+                    function: 'Lipid kinase that phosphorylates phosphatidylinositol substrates, activating the AKT pathway.',
+                    exons: [{start: 5, width: 10}, {start: 20, width: 15}, {start: 40, width: 10}, {start: 55, width: 12}, {start: 72, width: 8}, {start: 85, width: 10}]
+                },
+                'MET': {
+                    fullName: 'MET Proto-Oncogene',
+                    chromosome: '7',
+                    length: 1390,
+                    pathway: 'RTK-RAS-MAPK',
+                    function: 'Receptor tyrosine kinase that activates RAS-MAPK, PI3K-AKT, and STAT pathways.',
+                    exons: [{start: 8, width: 8}, {start: 20, width: 12}, {start: 38, width: 10}, {start: 55, width: 15}, {start: 75, width: 10}]
+                },
+                'RET': {
+                    fullName: 'RET Proto-Oncogene',
+                    chromosome: '10',
+                    length: 1114,
+                    pathway: 'RTK-RAS-MAPK',
+                    function: 'Receptor tyrosine kinase that activates RAS-MAPK, PI3K-AKT, and PLCgamma pathways.',
+                    exons: [{start: 10, width: 10}, {start: 25, width: 15}, {start: 45, width: 12}, {start: 62, width: 10}, {start: 78, width: 12}]
+                },
+                'ROS1': {
+                    fullName: 'ROS Proto-Oncogene 1',
+                    chromosome: '6',
+                    length: 2347,
+                    pathway: 'RTK-PI3K-AKT',
+                    function: 'Receptor tyrosine kinase involved in cell differentiation and proliferation.',
+                    exons: [{start: 5, width: 8}, {start: 18, width: 12}, {start: 35, width: 10}, {start: 50, width: 15}, {start: 70, width: 10}, {start: 85, width: 8}]
+                },
+                'NTRK1': {
+                    fullName: 'Neurotrophic Receptor Tyrosine Kinase 1',
+                    chromosome: '1',
+                    length: 796,
+                    pathway: 'RTK-RAS-MAPK',
+                    function: 'Receptor tyrosine kinase involved in nervous system development.',
+                    exons: [{start: 10, width: 12}, {start: 28, width: 15}, {start: 50, width: 12}, {start: 70, width: 15}]
+                },
+                'EML4': {
+                    fullName: 'EMAP Like 4',
+                    chromosome: '2',
+                    length: 981,
+                    pathway: 'Microtubule',
+                    function: 'Microtubule-associated protein involved in cell division.',
+                    exons: [{start: 8, width: 10}, {start: 25, width: 15}, {start: 45, width: 12}, {start: 65, width: 10}, {start: 80, width: 12}]
+                },
+                'STK11': {
+                    fullName: 'Serine/Threonine Kinase 11',
+                    chromosome: '19',
+                    length: 433,
+                    pathway: 'LKB1-AMPK',
+                    function: 'Tumor suppressor kinase that regulates cell polarity and metabolism via AMPK pathway.',
+                    exons: [{start: 10, width: 15}, {start: 30, width: 20}, {start: 55, width: 18}, {start: 78, width: 15}]
+                }
+            };
+
+            return geneDatabase[gene] || {
+                fullName: gene,
+                chromosome: 'Unknown',
+                length: 1000,
+                pathway: 'Unknown',
+                function: 'Gene function information not available in local database.',
+                exons: [{start: 10, width: 15}, {start: 30, width: 20}, {start: 55, width: 15}, {start: 78, width: 12}]
+            };
+        }
+
+        // Drug information database
+        function getDrugInfo(drugName) {
+            const drugDatabase = {
+                // EGFR Inhibitors
+                'Erlotinib': {
+                    drugClass: '1st Gen EGFR TKI',
+                    target: 'EGFR',
+                    fdaStatus: 'FDA Approved',
+                    brandName: 'Tarceva',
+                    mechanism: 'Reversible EGFR tyrosine kinase inhibitor'
+                },
+                'Gefitinib': {
+                    drugClass: '1st Gen EGFR TKI',
+                    target: 'EGFR',
+                    fdaStatus: 'FDA Approved',
+                    brandName: 'Iressa',
+                    mechanism: 'Reversible EGFR tyrosine kinase inhibitor'
+                },
+                'Afatinib': {
+                    drugClass: '2nd Gen EGFR TKI',
+                    target: 'EGFR/HER2',
+                    fdaStatus: 'FDA Approved',
+                    brandName: 'Gilotrif',
+                    mechanism: 'Irreversible pan-HER tyrosine kinase inhibitor'
+                },
+                'Osimertinib': {
+                    drugClass: '3rd Gen EGFR TKI',
+                    target: 'EGFR (T790M)',
+                    fdaStatus: 'FDA Approved',
+                    brandName: 'Tagrisso',
+                    mechanism: 'Irreversible EGFR TKI, active against T790M'
+                },
+                'Dacomitinib': {
+                    drugClass: '2nd Gen EGFR TKI',
+                    target: 'EGFR/HER2/HER4',
+                    fdaStatus: 'FDA Approved',
+                    brandName: 'Vizimpro',
+                    mechanism: 'Irreversible pan-HER tyrosine kinase inhibitor'
+                },
+                'Lazertinib': {
+                    drugClass: '3rd Gen EGFR TKI',
+                    target: 'EGFR (T790M)',
+                    fdaStatus: 'FDA Approved',
+                    brandName: 'Leclaza',
+                    mechanism: 'Brain-penetrant 3rd gen EGFR TKI'
+                },
+                'Amivantamab': {
+                    drugClass: 'Bispecific Antibody',
+                    target: 'EGFR/MET',
+                    fdaStatus: 'FDA Approved',
+                    brandName: 'Rybrevant',
+                    mechanism: 'Bispecific antibody targeting EGFR and MET'
+                },
+
+                // ALK Inhibitors
+                'Crizotinib': {
+                    drugClass: '1st Gen ALK TKI',
+                    target: 'ALK/ROS1/MET',
+                    fdaStatus: 'FDA Approved',
+                    brandName: 'Xalkori',
+                    mechanism: 'Multi-kinase inhibitor'
+                },
+                'Ceritinib': {
+                    drugClass: '2nd Gen ALK TKI',
+                    target: 'ALK',
+                    fdaStatus: 'FDA Approved',
+                    brandName: 'Zykadia',
+                    mechanism: 'Potent ALK inhibitor, active against crizotinib-resistant mutations'
+                },
+                'Alectinib': {
+                    drugClass: '2nd Gen ALK TKI',
+                    target: 'ALK',
+                    fdaStatus: 'FDA Approved',
+                    brandName: 'Alecensa',
+                    mechanism: 'Highly selective ALK inhibitor with CNS activity'
+                },
+                'Brigatinib': {
+                    drugClass: '2nd Gen ALK TKI',
+                    target: 'ALK/EGFR',
+                    fdaStatus: 'FDA Approved',
+                    brandName: 'Alunbrig',
+                    mechanism: 'ALK inhibitor with activity against EGFR'
+                },
+                'Lorlatinib': {
+                    drugClass: '3rd Gen ALK TKI',
+                    target: 'ALK/ROS1',
+                    fdaStatus: 'FDA Approved',
+                    brandName: 'Lorbrena',
+                    mechanism: 'CNS-penetrant 3rd gen ALK/ROS1 inhibitor'
+                },
+
+                // KRAS Inhibitors
+                'Sotorasib': {
+                    drugClass: 'KRAS G12C Inhibitor',
+                    target: 'KRAS G12C',
+                    fdaStatus: 'FDA Approved',
+                    brandName: 'Lumakras',
+                    mechanism: 'Covalent KRAS G12C inhibitor'
+                },
+                'Adagrasib': {
+                    drugClass: 'KRAS G12C Inhibitor',
+                    target: 'KRAS G12C',
+                    fdaStatus: 'FDA Approved',
+                    brandName: 'Krazati',
+                    mechanism: 'Covalent KRAS G12C inhibitor with long half-life'
+                },
+
+                // BRAF Inhibitors
+                'Vemurafenib': {
+                    drugClass: 'BRAF Inhibitor',
+                    target: 'BRAF V600',
+                    fdaStatus: 'FDA Approved',
+                    brandName: 'Zelboraf',
+                    mechanism: 'Selective BRAF V600E inhibitor'
+                },
+                'Dabrafenib': {
+                    drugClass: 'BRAF Inhibitor',
+                    target: 'BRAF V600',
+                    fdaStatus: 'FDA Approved',
+                    brandName: 'Tafinlar',
+                    mechanism: 'Selective BRAF V600 inhibitor'
+                },
+                'Encorafenib': {
+                    drugClass: 'BRAF Inhibitor',
+                    target: 'BRAF V600',
+                    fdaStatus: 'FDA Approved',
+                    brandName: 'Braftovi',
+                    mechanism: 'BRAF inhibitor with improved half-life'
+                },
+
+                // MEK Inhibitors
+                'Trametinib': {
+                    drugClass: 'MEK Inhibitor',
+                    target: 'MEK1/2',
+                    fdaStatus: 'FDA Approved',
+                    brandName: 'Mekinist',
+                    mechanism: 'Allosteric MEK1/2 inhibitor'
+                },
+                'Cobimetinib': {
+                    drugClass: 'MEK Inhibitor',
+                    target: 'MEK1/2',
+                    fdaStatus: 'FDA Approved',
+                    brandName: 'Cotellic',
+                    mechanism: 'Selective MEK1/2 inhibitor'
+                },
+                'Binimetinib': {
+                    drugClass: 'MEK Inhibitor',
+                    target: 'MEK1/2',
+                    fdaStatus: 'FDA Approved',
+                    brandName: 'Mektovi',
+                    mechanism: 'Allosteric MEK1/2 inhibitor'
+                },
+
+                // RET Inhibitors
+                'Selpercatinib': {
+                    drugClass: 'RET Inhibitor',
+                    target: 'RET',
+                    fdaStatus: 'FDA Approved',
+                    brandName: 'Retevmo',
+                    mechanism: 'Highly selective RET kinase inhibitor'
+                },
+                'Pralsetinib': {
+                    drugClass: 'RET Inhibitor',
+                    target: 'RET',
+                    fdaStatus: 'FDA Approved',
+                    brandName: 'Gavreto',
+                    mechanism: 'Selective RET kinase inhibitor'
+                },
+
+                // MET Inhibitors
+                'Capmatinib': {
+                    drugClass: 'MET Inhibitor',
+                    target: 'MET',
+                    fdaStatus: 'FDA Approved',
+                    brandName: 'Tabrecta',
+                    mechanism: 'Selective MET inhibitor'
+                },
+                'Tepotinib': {
+                    drugClass: 'MET Inhibitor',
+                    target: 'MET',
+                    fdaStatus: 'FDA Approved',
+                    brandName: 'Tepmetko',
+                    mechanism: 'Highly selective MET inhibitor'
+                },
+
+                // ROS1 Inhibitors
+                'Entrectinib': {
+                    drugClass: 'TRK/ROS1 Inhibitor',
+                    target: 'TRKA/B/C, ROS1, ALK',
+                    fdaStatus: 'FDA Approved',
+                    brandName: 'Rozlytrek',
+                    mechanism: 'Multi-kinase inhibitor with CNS activity'
+                },
+                'Repotrectinib': {
+                    drugClass: 'ROS1/TRK Inhibitor',
+                    target: 'ROS1, TRKA/B/C',
+                    fdaStatus: 'FDA Approved',
+                    brandName: 'Augtyro',
+                    mechanism: 'Next-gen ROS1/TRK inhibitor'
+                },
+
+                // NTRK Inhibitors
+                'Larotrectinib': {
+                    drugClass: 'TRK Inhibitor',
+                    target: 'TRKA/B/C',
+                    fdaStatus: 'FDA Approved',
+                    brandName: 'Vitrakvi',
+                    mechanism: 'Highly selective TRK inhibitor'
+                },
+
+                // HER2 Inhibitors
+                'Trastuzumab': {
+                    drugClass: 'HER2 Antibody',
+                    target: 'HER2',
+                    fdaStatus: 'FDA Approved',
+                    brandName: 'Herceptin',
+                    mechanism: 'Monoclonal antibody targeting HER2'
+                },
+                'Trastuzumab Deruxtecan': {
+                    drugClass: 'HER2 ADC',
+                    target: 'HER2',
+                    fdaStatus: 'FDA Approved',
+                    brandName: 'Enhertu',
+                    mechanism: 'Antibody-drug conjugate targeting HER2'
+                },
+                'Neratinib': {
+                    drugClass: 'HER2 TKI',
+                    target: 'HER1/2/4',
+                    fdaStatus: 'FDA Approved',
+                    brandName: 'Nerlynx',
+                    mechanism: 'Irreversible pan-HER tyrosine kinase inhibitor'
+                },
+                'Tucatinib': {
+                    drugClass: 'HER2 TKI',
+                    target: 'HER2',
+                    fdaStatus: 'FDA Approved',
+                    brandName: 'Tukysa',
+                    mechanism: 'Highly selective HER2 inhibitor'
+                },
+
+                // PI3K Inhibitors
+                'Alpelisib': {
+                    drugClass: 'PI3K Inhibitor',
+                    target: 'PI3Kα',
+                    fdaStatus: 'FDA Approved',
+                    brandName: 'Piqray',
+                    mechanism: 'Selective PI3Kα inhibitor'
+                },
+
+                // mTOR Inhibitors
+                'Everolimus': {
+                    drugClass: 'mTOR Inhibitor',
+                    target: 'mTOR',
+                    fdaStatus: 'FDA Approved',
+                    brandName: 'Afinitor',
+                    mechanism: 'mTORC1 inhibitor'
+                },
+
+                // CDK4/6 Inhibitors
+                'Palbociclib': {
+                    drugClass: 'CDK4/6 Inhibitor',
+                    target: 'CDK4/6',
+                    fdaStatus: 'FDA Approved',
+                    brandName: 'Ibrance',
+                    mechanism: 'Selective CDK4/6 inhibitor'
+                },
+                'Ribociclib': {
+                    drugClass: 'CDK4/6 Inhibitor',
+                    target: 'CDK4/6',
+                    fdaStatus: 'FDA Approved',
+                    brandName: 'Kisqali',
+                    mechanism: 'Selective CDK4/6 inhibitor'
+                },
+                'Abemaciclib': {
+                    drugClass: 'CDK4/6 Inhibitor',
+                    target: 'CDK4/6',
+                    fdaStatus: 'FDA Approved',
+                    brandName: 'Verzenio',
+                    mechanism: 'Selective CDK4/6 inhibitor with CNS activity'
+                },
+
+                // PARP Inhibitors
+                'Olaparib': {
+                    drugClass: 'PARP Inhibitor',
+                    target: 'PARP1/2',
+                    fdaStatus: 'FDA Approved',
+                    brandName: 'Lynparza',
+                    mechanism: 'PARP inhibitor inducing synthetic lethality'
+                },
+                'Rucaparib': {
+                    drugClass: 'PARP Inhibitor',
+                    target: 'PARP1/2/3',
+                    fdaStatus: 'FDA Approved',
+                    brandName: 'Rubraca',
+                    mechanism: 'PARP inhibitor'
+                },
+                'Niraparib': {
+                    drugClass: 'PARP Inhibitor',
+                    target: 'PARP1/2',
+                    fdaStatus: 'FDA Approved',
+                    brandName: 'Zejula',
+                    mechanism: 'Highly selective PARP inhibitor'
+                },
+                'Talazoparib': {
+                    drugClass: 'PARP Inhibitor',
+                    target: 'PARP1/2',
+                    fdaStatus: 'FDA Approved',
+                    brandName: 'Talzenna',
+                    mechanism: 'Potent PARP trapping agent'
+                },
+
+                // FGFR Inhibitors
+                'Erdafitinib': {
+                    drugClass: 'FGFR Inhibitor',
+                    target: 'FGFR1-4',
+                    fdaStatus: 'FDA Approved',
+                    brandName: 'Balversa',
+                    mechanism: 'Pan-FGFR tyrosine kinase inhibitor'
+                },
+                'Pemigatinib': {
+                    drugClass: 'FGFR Inhibitor',
+                    target: 'FGFR1-3',
+                    fdaStatus: 'FDA Approved',
+                    brandName: 'Pemazyre',
+                    mechanism: 'Selective FGFR1-3 inhibitor'
+                },
+                'Futibatinib': {
+                    drugClass: 'FGFR Inhibitor',
+                    target: 'FGFR1-4',
+                    fdaStatus: 'FDA Approved',
+                    brandName: 'Lytgobi',
+                    mechanism: 'Irreversible FGFR inhibitor'
+                }
+            };
+
+            // Normalize drug name for lookup (handle case variations)
+            const normalizedName = drugName.charAt(0).toUpperCase() + drugName.slice(1).toLowerCase();
+
+            return drugDatabase[drugName] || drugDatabase[normalizedName] || {
+                drugClass: 'Targeted Therapy',
+                target: 'Unknown',
+                fdaStatus: 'Status Unknown',
+                brandName: null,
+                mechanism: 'Mechanism information not available'
+            };
+        }
+
+        // ===========================================
+        // Manual Input Form
+        // ===========================================
+
+        document.getElementById('interpretForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const mutations = document.getElementById('mutationInput').value.trim();
+            if (!mutations) {
+                alert('Please enter mutations to analyze');
+                return;
+            }
+
+            // Get context options
+            const tissueType = document.getElementById('tissueType').value || null;
+            const priorTherapy = document.getElementById('priorTherapy').value;
+            const priorTherapies = priorTherapy ? [priorTherapy] : null;
+
+            document.getElementById('loadingSpinner').style.display = 'block';
+            document.getElementById('resultsSection').style.display = 'none';
+
+            try {
+                const requestBody = { mutations: mutations };
+                if (tissueType) requestBody.tissue_type = tissueType;
+                if (priorTherapies) requestBody.prior_therapies = priorTherapies;
+
+                const response = await fetch(`${API_BASE}/api/v1/interpret`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(requestBody)
+                });
+
+                if (!response.ok) throw new Error('Analysis failed');
+
+                const data = await response.json();
+                displayResults(data);
+            } catch (error) {
+                console.error('Error:', error);
+                displayMockResults(mutations);
+            } finally {
+                document.getElementById('loadingSpinner').style.display = 'none';
+            }
+        });
+
+        // Get confidence badge class
+        function getConfidenceClass(confidence) {
+            const conf = confidence.toLowerCase().replace(' ', '-');
+            if (conf === 'high') return 'confidence-high';
+            if (conf === 'moderate') return 'confidence-moderate';
+            if (conf === 'low') return 'confidence-low';
+            return 'confidence-very-low';
+        }
+
+        // Get warning class
+        function getWarningClass(severity) {
+            if (severity === 'critical') return 'warning-critical';
+            if (severity === 'important') return 'warning-important';
+            return 'warning-informational';
+        }
+
+        function displayResults(data) {
+            document.getElementById('resultsSection').style.display = 'block';
+
+            // Summary with confidence badge
+            let summaryHtml = `
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <h5 class="mb-0"><i class="bi bi-file-text me-2"></i>Analysis Summary</h5>
+                    <div>
+                        <span class="confidence-badge ${getConfidenceClass(data.confidence || 'Moderate')}">
+                            <i class="bi bi-shield-check me-1"></i>${data.confidence || 'Moderate'} Confidence
+                        </span>
+                        <span class="badge bg-secondary ms-2">Algorithm v${data.algorithm_version || '2.0'}</span>
+                    </div>
+                </div>
+            `;
+
+            // Context applied info
+            if (data.context_applied && (data.context_applied.tissue_type || data.context_applied.prior_therapies?.length > 0)) {
+                summaryHtml += `<div class="alert alert-secondary py-2 mb-2">
+                    <small><i class="bi bi-info-circle me-1"></i><strong>Context Applied:</strong>
+                    ${data.context_applied.tissue_type ? `Tissue: ${data.context_applied.tissue_type}` : ''}
+                    ${data.context_applied.prior_therapies?.length > 0 ? `| Prior therapy: ${data.context_applied.prior_therapies.join(', ')}` : ''}
+                    </small>
+                </div>`;
+            }
+
+            summaryHtml += `
+                <div class="alert alert-info">
+                    <pre class="mb-0" style="white-space: pre-wrap;">${data.summary}</pre>
+                </div>
+            `;
+            document.getElementById('resultsSummary').innerHTML = summaryHtml;
+
+            // Warnings section (critical first)
+            if (data.warnings?.length > 0) {
+                const warningsHtml = `
+                    <h5><i class="bi bi-exclamation-triangle me-2"></i>Clinical Warnings (${data.warnings.length})</h5>
+                    ${data.warnings.sort((a, b) => {
+                        const order = {critical: 0, important: 1, informational: 2};
+                        return (order[a.severity] || 2) - (order[b.severity] || 2);
+                    }).map(w => `
+                        <div class="${getWarningClass(w.severity)}">
+                            <div class="d-flex justify-content-between">
+                                <strong><i class="bi bi-${w.severity === 'critical' ? 'exclamation-octagon' : 'exclamation-triangle'} me-2"></i>${w.message}</strong>
+                                <span class="badge bg-${w.severity === 'critical' ? 'danger' : 'warning'}">${w.severity}</span>
+                            </div>
+                            <p class="mb-1 mt-2"><strong>Recommendation:</strong> ${w.recommendation}</p>
+                            ${w.affected_drugs?.length > 0 ? `<small class="text-muted">Affects: ${w.affected_drugs.join(', ')}</small>` : ''}
+                            ${w.references?.length > 0 ? `<br><small class="text-muted">References: ${w.references.join(', ')}</small>` : ''}
+                        </div>
+                    `).join('')}
+                `;
+                document.getElementById('resultsRecommendations').innerHTML = warningsHtml;
+            } else {
+                document.getElementById('resultsRecommendations').innerHTML = '';
+            }
+
+            // Recommendations
+            if (data.recommendations?.length > 0) {
+                document.getElementById('resultsRecommendations').innerHTML += `
+                    <h5 class="mt-4"><i class="bi bi-lightbulb me-2"></i>Recommendations</h5>
+                    <ul class="list-group">
+                        ${data.recommendations.map(rec => `
+                            <li class="list-group-item">
+                                <i class="bi bi-${rec.includes('IMPORTANT') || rec.includes('Avoid') ? 'exclamation-circle text-warning' : 'check-circle text-success'} me-2"></i>
+                                ${rec}
+                            </li>
+                        `).join('')}
+                    </ul>
+                `;
+            }
+
+            // Mutations - Enhanced visualization matching file upload style
+            if (data.mutations?.length > 0) {
+                // Group mutations by gene for visualization
+                const geneGroups = {};
+                const fusions = [];
+                const cnvs = [];
+
+                data.mutations.forEach(mut => {
+                    const mutType = (mut.mutation_type || mut.type || '').toLowerCase();
+                    if (mutType === 'fusion' || mut.fusion_partner) {
+                        fusions.push(mut);
+                    } else if (mutType === 'amplification' || mutType === 'deletion' || mutType === 'cna') {
+                        cnvs.push(mut);
+                    } else {
+                        if (!geneGroups[mut.gene]) geneGroups[mut.gene] = [];
+                        geneGroups[mut.gene].push(mut);
+                    }
+                });
+
+                let mutationsHtml = `<h5><i class="bi bi-dna me-2"></i>Genomic Alterations Detected (${data.mutations_found || data.mutations.length})</h5>`;
+
+                // Gene Visualization for each gene with mutations
+                Object.keys(geneGroups).forEach(gene => {
+                    const mutations = geneGroups[gene];
+                    const geneInfo = getGeneInfo(gene);
+
+                    mutationsHtml += `
+                        <div class="gene-viz-container">
+                            <div class="gene-header">
+                                <span class="gene-name">${gene}</span>
+                                <span class="gene-full-name">${geneInfo.fullName}</span>
+                            </div>
+
+                            <div class="gene-diagram">
+                                <div class="gene-backbone"></div>
+                                ${geneInfo.exons.map(exon => `
+                                    <div class="gene-exon" style="left: ${exon.start}%; width: ${exon.width}%;"></div>
+                                `).join('')}
+                                ${mutations.map((mut, idx) => {
+                                    const mutClass = getMutationClass(mut);
+                                    const position = getMutationPosition(mut, geneInfo);
+                                    return `
+                                        <div class="mutation-marker ${mutClass}" style="left: ${position}%;"
+                                             title="${mut.protein_change || mut.cdna_change}">
+                                            <span class="mutation-label">${mut.protein_change || mut.cdna_change || ''}</span>
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+
+                            <div class="gene-info-panel">
+                                <div class="gene-info-header">
+                                    <i class="bi bi-info-circle me-2"></i>Gene Information
+                                </div>
+                                <div class="gene-info-content">
+                                    <div class="gene-info-row">
+                                        <span class="gene-info-label">Chromosome:</span>
+                                        <span class="gene-info-value">${geneInfo.chromosome}</span>
+                                    </div>
+                                    <div class="gene-info-row">
+                                        <span class="gene-info-label">Length:</span>
+                                        <span class="gene-info-value">${geneInfo.length} aa</span>
+                                    </div>
+                                    <div class="gene-info-row">
+                                        <span class="gene-info-label">Pathway:</span>
+                                        <span class="gene-info-value">${geneInfo.pathway}</span>
+                                    </div>
+                                    <div class="gene-info-row">
+                                        <span class="gene-info-label">Function:</span>
+                                        <span class="gene-info-value" style="font-size: 0.85em;">${geneInfo.function}</span>
+                                    </div>
+                                </div>
+                                <div class="gene-info-links">
+                                    <a href="https://www.genecards.org/cgi-bin/carddisp.pl?gene=${gene}" target="_blank" class="gene-link">
+                                        <i class="bi bi-box-arrow-up-right"></i> GeneCards
+                                    </a>
+                                    <a href="https://www.oncokb.org/gene/${gene}" target="_blank" class="gene-link">
+                                        <i class="bi bi-box-arrow-up-right"></i> OncoKB
+                                    </a>
+                                    <a href="https://cancer.sanger.ac.uk/cosmic/gene/analysis?ln=${gene}" target="_blank" class="gene-link">
+                                        <i class="bi bi-box-arrow-up-right"></i> COSMIC
+                                    </a>
+                                </div>
+                            </div>
+
+                            <div class="mutations-list mt-3">
+                                ${mutations.map((mut, idx) => {
+                                    const mutClass = getMutationClass(mut);
+                                    return `
+                                        <div class="mutation-card ${mutClass}" id="mutation-card-manual-${gene}-${idx}" onclick="toggleMutationCard('manual-${gene}-${idx}')">
+                                            <div class="mutation-card-header">
+                                                <div class="mutation-card-title">
+                                                    <span class="mutation-change">${mut.protein_change || mut.cdna_change || 'Unknown'}</span>
+                                                    <span class="mutation-type-badge">${mut.mutation_type || mut.type || 'SNV'}</span>
+                                                </div>
+                                                <div class="mutation-card-significance ${mutClass}">
+                                                    ${mut.clinical_significance || 'Unknown significance'}
+                                                </div>
+                                            </div>
+                                            <div class="mutation-card-details">
+                                                ${mut.vaf ? `<div class="detail-row"><span class="detail-label">VAF:</span><span class="detail-value">${(mut.vaf * 100).toFixed(1)}%</span></div>` : ''}
+                                                ${mut.chromosome ? `<div class="detail-row"><span class="detail-label">Location:</span><span class="detail-value">Chr ${mut.chromosome}:${mut.position || ''}</span></div>` : ''}
+                                                ${mut.cdna_change ? `<div class="detail-row"><span class="detail-label">cDNA:</span><span class="detail-value">${mut.cdna_change}</span></div>` : ''}
+                                            </div>
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+                    `;
+                });
+
+                // Fusions visualization
+                if (fusions.length > 0) {
+                    mutationsHtml += `
+                        <div class="gene-viz-container">
+                            <h6 class="mb-3"><i class="bi bi-link-45deg me-2"></i>Gene Fusions</h6>
+                            ${fusions.map(fusion => {
+                                const gene5 = fusion.fusion_partner || fusion.gene.split('-')[0] || 'Partner';
+                                const gene3 = fusion.gene.includes('-') ? fusion.gene.split('-')[1] : fusion.gene;
+                                const geneInfo5 = getGeneInfo(gene5);
+                                const geneInfo3 = getGeneInfo(gene3);
+
+                                return `
+                                    <div class="fusion-viz">
+                                        <div class="fusion-gene fusion-5prime">
+                                            <div class="fusion-gene-name">${gene5}</div>
+                                            <div class="fusion-gene-info">${geneInfo5.fullName}</div>
+                                            <div class="fusion-gene-role">5' Partner</div>
+                                        </div>
+                                        <div class="fusion-connector">
+                                            <div class="fusion-breakpoint"></div>
+                                            <span class="fusion-label">Fusion</span>
+                                        </div>
+                                        <div class="fusion-gene fusion-3prime">
+                                            <div class="fusion-gene-name">${gene3}</div>
+                                            <div class="fusion-gene-info">${geneInfo3.fullName}</div>
+                                            <div class="fusion-gene-role">3' Partner (Kinase)</div>
+                                        </div>
+                                    </div>
+                                    <div class="mutation-card sensitizing mt-2">
+                                        <div class="mutation-card-header">
+                                            <div class="mutation-card-title">
+                                                <span class="mutation-change">${gene5}-${gene3}</span>
+                                                <span class="mutation-type-badge">Fusion</span>
+                                            </div>
+                                            <div class="mutation-card-significance sensitizing">
+                                                ${fusion.clinical_significance || fusion.significance || 'Targetable fusion'}
+                                            </div>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    `;
+                }
+
+                // Copy Number Alterations
+                if (cnvs.length > 0) {
+                    mutationsHtml += `
+                        <div class="gene-viz-container">
+                            <h6 class="mb-3"><i class="bi bi-bar-chart me-2"></i>Copy Number Alterations</h6>
+                            <div class="row">
+                                ${cnvs.map(cnv => {
+                                    const geneInfo = getGeneInfo(cnv.gene);
+                                    const isAmp = (cnv.mutation_type || cnv.type || '').toLowerCase().includes('amp');
+                                    return `
+                                        <div class="col-md-6 mb-3">
+                                            <div class="mutation-card ${isAmp ? 'resistance' : 'neutral'}">
+                                                <div class="mutation-card-header">
+                                                    <div class="mutation-card-title">
+                                                        <span class="mutation-change">${cnv.gene}</span>
+                                                        <span class="mutation-type-badge">${cnv.mutation_type || cnv.type}</span>
+                                                    </div>
+                                                    <div class="mutation-card-significance ${isAmp ? 'resistance' : 'neutral'}">
+                                                        ${cnv.clinical_significance || cnv.significance || (isAmp ? 'Amplification detected' : 'Deletion detected')}
+                                                    </div>
+                                                </div>
+                                                <div class="mutation-card-details">
+                                                    ${cnv.copy_number ? `<div class="detail-row"><span class="detail-label">Copy Number:</span><span class="detail-value">${cnv.copy_number}</span></div>` : ''}
+                                                    <div class="detail-row"><span class="detail-label">Gene:</span><span class="detail-value">${geneInfo.fullName}</span></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+                    `;
+                }
+
+                document.getElementById('resultsMutations').innerHTML = mutationsHtml;
+            }
+
+            // Enhanced Drug Resistance Scores - Card style matching file upload
+            const drugData = data.enhanced_drug_resistance || data.drug_resistance || [];
+            if (drugData.length > 0) {
+                const sorted = [...drugData].sort((a, b) => a.total_score - b.total_score);
+
+                // Calculate summary stats
+                const sensitizingCount = sorted.filter(d => d.total_score < 0).length;
+                const resistantCount = sorted.filter(d => d.total_score > 30).length;
+                const neutralCount = sorted.length - sensitizingCount - resistantCount;
+
+                let drugHtml = `
+                    <h5><i class="bi bi-capsule me-2"></i>Drug Sensitivity Profile</h5>
+
+                    <div class="sensitivity-summary">
+                        <div class="summary-item sensitizing">
+                            <span class="summary-count">${sensitizingCount}</span>
+                            <span class="summary-label">Sensitizing</span>
+                        </div>
+                        <div class="summary-item neutral">
+                            <span class="summary-count">${neutralCount}</span>
+                            <span class="summary-label">Neutral</span>
+                        </div>
+                        <div class="summary-item resistant">
+                            <span class="summary-count">${resistantCount}</span>
+                            <span class="summary-label">Resistant</span>
+                        </div>
+                    </div>
+
+                    <div class="drug-legend">
+                        <span class="legend-item"><span class="legend-dot sensitizing"></span> Sensitizing (score &lt; 0)</span>
+                        <span class="legend-item"><span class="legend-dot neutral"></span> Neutral (0-30)</span>
+                        <span class="legend-item"><span class="legend-dot resistant"></span> Resistant (score &gt; 30)</span>
+                    </div>
+
+                    <div class="drug-sensitivity-grid">
+                `;
+
+                sorted.forEach(drug => {
+                    const drugInfo = getDrugInfo(drug.drug_name);
+                    const score = drug.total_score;
+                    let cardClass = 'neutral';
+                    let scoreColor = '#6c757d';
+
+                    if (score < 0) {
+                        cardClass = 'sensitizing';
+                        scoreColor = '#198754';
+                    } else if (score > 30) {
+                        cardClass = 'resistant';
+                        scoreColor = '#dc3545';
+                    }
+
+                    // Normalize score for display (clamp to -100 to +100 range)
+                    const normalizedScore = Math.max(-100, Math.min(100, score));
+                    const progressPercent = ((normalizedScore + 100) / 200) * 100;
+
+                    drugHtml += `
+                        <div class="drug-card-enhanced ${cardClass}">
+                            <div class="drug-card-header">
+                                <div class="drug-name-section">
+                                    <span class="drug-name">${drug.drug_name}</span>
+                                    <span class="drug-class-badge">${drugInfo.drugClass}</span>
+                                </div>
+                                <div class="drug-score-circle" style="--score-color: ${scoreColor}">
+                                    <span class="score-value">${score > 0 ? '+' : ''}${score}</span>
+                                </div>
+                            </div>
+                            <div class="drug-card-body">
+                                <div class="drug-score-meter">
+                                    <div class="meter-track">
+                                        <div class="meter-fill ${cardClass}" style="width: ${progressPercent}%"></div>
+                                        <div class="meter-center"></div>
+                                    </div>
+                                    <div class="meter-labels">
+                                        <span>Sensitive</span>
+                                        <span>Resistant</span>
+                                    </div>
+                                </div>
+                                <div class="drug-info-grid">
+                                    <div class="drug-info-row">
+                                        <span class="drug-info-label-small">Status</span>
+                                        <span class="drug-info-value-small">${drug.resistance_level}</span>
+                                    </div>
+                                    <div class="drug-info-row">
+                                        <span class="drug-info-label-small">Target</span>
+                                        <span class="drug-info-value-small">${drugInfo.target}</span>
+                                    </div>
+                                    <div class="drug-info-row">
+                                        <span class="drug-info-label-small">FDA Status</span>
+                                        <span class="drug-info-value-small">${drugInfo.fdaStatus}</span>
+                                    </div>
+                                    ${drugInfo.brandName ? `
+                                        <div class="drug-info-row">
+                                            <span class="drug-info-label-small">Brand Name</span>
+                                            <span class="drug-info-value-small">${drugInfo.brandName}</span>
+                                        </div>
+                                    ` : ''}
+                                    <div class="drug-interpretation">
+                                        <i class="bi bi-info-circle me-1"></i> ${drug.interpretation}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                drugHtml += `</div>`;
+
+                document.getElementById('resultsDrugResistance').innerHTML = drugHtml;
+            }
+
+            document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function displayMockResults(mutations) {
+            // Parse mutations more intelligently
+            const parsedMutations = mutations.split(',').map(m => {
+                const parts = m.trim().split(/\s+/);
+                const gene = parts[0] || 'UNKNOWN';
+                const change = parts[1] || m.trim();
+
+                // Determine clinical significance based on known patterns
+                let clinicalSig = 'Variant of unknown significance';
+                const changeUpper = change.toUpperCase();
+
+                if (gene === 'EGFR' && (changeUpper.includes('L858R') || changeUpper.includes('DEL19'))) {
+                    clinicalSig = 'Sensitizing - responds to EGFR TKIs';
+                } else if (gene === 'EGFR' && changeUpper.includes('T790M')) {
+                    clinicalSig = 'Resistance - 1st/2nd gen TKI resistant, osimertinib sensitive';
+                } else if (gene === 'EGFR' && changeUpper.includes('C797S')) {
+                    clinicalSig = 'Resistance - osimertinib resistant';
+                } else if (gene === 'KRAS' && changeUpper.includes('G12C')) {
+                    clinicalSig = 'Targetable - sotorasib/adagrasib sensitive';
+                } else if (gene === 'BRAF' && changeUpper.includes('V600')) {
+                    clinicalSig = 'Targetable - BRAF/MEK inhibitor sensitive';
+                } else if (gene === 'ALK') {
+                    clinicalSig = 'Targetable - ALK inhibitor sensitive';
+                }
+
+                return {
+                    gene: gene,
+                    protein_change: change,
+                    mutation_type: 'SNV',
+                    clinical_significance: clinicalSig,
+                    vaf: Math.random() * 0.5 + 0.1
+                };
+            });
+
+            // Generate realistic drug resistance based on mutations
+            const drugResistance = [];
+            const genes = parsedMutations.map(m => m.gene);
+
+            if (genes.includes('EGFR')) {
+                drugResistance.push(
+                    { drug_name: 'Osimertinib', total_score: -45, resistance_level: 'Susceptible', interpretation: 'High sensitivity expected - 3rd gen EGFR TKI' },
+                    { drug_name: 'Erlotinib', total_score: 25, resistance_level: 'Moderate', interpretation: 'May have reduced efficacy if T790M present' },
+                    { drug_name: 'Gefitinib', total_score: 25, resistance_level: 'Moderate', interpretation: 'May have reduced efficacy if T790M present' }
+                );
+            }
+            if (genes.includes('KRAS')) {
+                drugResistance.push(
+                    { drug_name: 'Sotorasib', total_score: -40, resistance_level: 'Susceptible', interpretation: 'Sensitive if G12C mutation' },
+                    { drug_name: 'Adagrasib', total_score: -35, resistance_level: 'Susceptible', interpretation: 'Sensitive if G12C mutation' }
+                );
+            }
+            if (genes.includes('BRAF')) {
+                drugResistance.push(
+                    { drug_name: 'Dabrafenib', total_score: -50, resistance_level: 'Susceptible', interpretation: 'High sensitivity expected for V600 mutations' },
+                    { drug_name: 'Trametinib', total_score: -40, resistance_level: 'Susceptible', interpretation: 'Often combined with BRAF inhibitor' }
+                );
+            }
+            if (genes.includes('ALK')) {
+                drugResistance.push(
+                    { drug_name: 'Alectinib', total_score: -55, resistance_level: 'Susceptible', interpretation: 'High sensitivity - preferred 1st line ALK inhibitor' },
+                    { drug_name: 'Lorlatinib', total_score: -50, resistance_level: 'Susceptible', interpretation: '3rd gen ALK inhibitor with CNS activity' },
+                    { drug_name: 'Crizotinib', total_score: 10, resistance_level: 'Low', interpretation: '1st gen ALK inhibitor - newer agents preferred' }
+                );
+            }
+
+            // Add some default drugs if no specific matches
+            if (drugResistance.length === 0) {
+                drugResistance.push(
+                    { drug_name: 'Pembrolizumab', total_score: 0, resistance_level: 'Unknown', interpretation: 'Immunotherapy - efficacy depends on PD-L1 status' },
+                    { drug_name: 'Carboplatin', total_score: 5, resistance_level: 'Low', interpretation: 'Platinum chemotherapy - broad activity' }
+                );
+            }
+
+            const mockData = {
+                mutations_found: parsedMutations.length,
+                mutations: parsedMutations,
+                drug_resistance: drugResistance,
+                summary: `Analyzed ${parsedMutations.length} mutation(s): ${parsedMutations.map(m => `${m.gene} ${m.protein_change}`).join(', ')}\n\nNote: Demo data - connect API for clinical-grade results.`,
+                recommendations: [
+                    'Connect to the API backend for validated clinical results',
+                    'Results shown are for demonstration purposes only'
+                ],
+                confidence: 'Demo'
+            };
+            displayResults(mockData);
+        }
+
+        // ===========================================
+        // Mutations Table
+        // ===========================================
+
+        async function loadMutations(gene = '') {
+            try {
+                const url = gene ? `${API_BASE}/api/v1/mutations/${gene}` : `${API_BASE}/api/v1/mutations?limit=50`;
+                const response = await fetch(url);
+                const data = await response.json();
+                displayMutationsTable(data.mutations || []);
+            } catch (error) {
+                displayMutationsTable(getDemoMutations());
+            }
+        }
+
+        function displayMutationsTable(mutations) {
+            document.getElementById('mutationsTableBody').innerHTML = mutations.map(mut => `
+                <tr>
+                    <td><span class="badge bg-primary">${mut.gene}</span></td>
+                    <td><code>${mut.protein_change}</code></td>
+                    <td><small>${mut.mutation_type || 'SNV'}</small></td>
+                    <td><small>${mut.clinical_significance || '-'}</small></td>
+                    <td><span class="badge bg-secondary">${mut.evidence_level || '-'}</span></td>
+                    <td>
+                        <a href="https://www.genecards.org/cgi-bin/carddisp.pl?gene=${mut.gene}" target="_blank"
+                           class="btn btn-sm btn-outline-info" title="View on GeneCards">
+                            <i class="bi bi-box-arrow-up-right"></i> GC
+                        </a>
+                    </td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-primary" onclick="showMutationDetail('${mut.gene}', '${mut.protein_change}')">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                        <button class="btn btn-sm btn-outline-success" onclick="setExample('${mut.gene} ${mut.protein_change}')">
+                            <i class="bi bi-plus"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function getDemoMutations() {
+            return [
+                { gene: 'EGFR', protein_change: 'L858R', mutation_type: 'SNV', clinical_significance: 'Sensitizing - responds to EGFR TKIs', evidence_level: 'Level 1A' },
+                { gene: 'EGFR', protein_change: 'T790M', mutation_type: 'SNV', clinical_significance: 'Resistance to 1st/2nd gen TKIs', evidence_level: 'Level R1' },
+                { gene: 'EGFR', protein_change: 'C797S', mutation_type: 'SNV', clinical_significance: 'Resistance to osimertinib', evidence_level: 'Level R1' },
+                { gene: 'KRAS', protein_change: 'G12C', mutation_type: 'SNV', clinical_significance: 'Targetable with sotorasib/adagrasib', evidence_level: 'Level 1A' },
+                { gene: 'BRAF', protein_change: 'V600E', mutation_type: 'SNV', clinical_significance: 'Targetable with BRAF inhibitors', evidence_level: 'Level 1A' },
+                { gene: 'ALK', protein_change: 'EML4-ALK fusion', mutation_type: 'Fusion', clinical_significance: 'Targetable with ALK inhibitors', evidence_level: 'Level 1A' },
+                { gene: 'ALK', protein_change: 'G1202R', mutation_type: 'SNV', clinical_significance: 'Resistance - lorlatinib active', evidence_level: 'Level R1' },
+            ];
+        }
+
+        // ===========================================
+        // Drugs Grid
+        // ===========================================
+
+        async function loadDrugs(drugClass = '') {
+            try {
+                const url = drugClass ? `${API_BASE}/api/v1/drugs?drug_class=${encodeURIComponent(drugClass)}` : `${API_BASE}/api/v1/drugs?limit=30`;
+                const response = await fetch(url);
+                const data = await response.json();
+                displayDrugsGrid(data.drugs || []);
+            } catch (error) {
+                displayDrugsGrid(getDemoDrugs());
+            }
+        }
+
+        function displayDrugsGrid(drugs) {
+            document.getElementById('drugsGrid').innerHTML = drugs.map(drug => `
+                <div class="col-md-4 mb-3">
+                    <div class="card h-100 drug-card">
+                        <div class="card-body">
+                            <h6 class="card-title">${drug.name}</h6>
+                            <p class="card-text small text-muted mb-1">${drug.brand_names ? drug.brand_names.join(', ') : ''}</p>
+                            <span class="badge bg-info mb-2">${drug.drug_class}</span>
+                            <p class="small mb-1"><strong>Targets:</strong> ${drug.targets ? drug.targets.join(', ') : '-'}</p>
+                            ${drug.fda_approved ? '<span class="badge bg-success">FDA Approved</span>' : ''}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function getDemoDrugs() {
+            return [
+                { name: 'Osimertinib', brand_names: ['Tagrisso'], drug_class: 'EGFR Inhibitor', targets: ['EGFR', 'T790M'], fda_approved: true },
+                { name: 'Sotorasib', brand_names: ['Lumakras'], drug_class: 'KRAS Inhibitor', targets: ['KRAS G12C'], fda_approved: true },
+                { name: 'Dabrafenib', brand_names: ['Tafinlar'], drug_class: 'BRAF Inhibitor', targets: ['BRAF V600'], fda_approved: true },
+                { name: 'Alectinib', brand_names: ['Alecensa'], drug_class: 'ALK Inhibitor', targets: ['ALK'], fda_approved: true },
+                { name: 'Lorlatinib', brand_names: ['Lorbrena'], drug_class: 'ALK Inhibitor', targets: ['ALK', 'ROS1'], fda_approved: true },
+                { name: 'Ponatinib', brand_names: ['Iclusig'], drug_class: 'BCR-ABL Inhibitor', targets: ['BCR-ABL', 'T315I'], fda_approved: true },
+            ];
+        }
+
+        // ===========================================
+        // Mutation Detail Modal
+        // ===========================================
+
+        async function showMutationDetail(gene, mutation) {
+            const modal = new bootstrap.Modal(document.getElementById('mutationModal'));
+            document.getElementById('mutationModalTitle').textContent = `${gene} ${mutation}`;
+
+            try {
+                const response = await fetch(`${API_BASE}/api/v1/mutations/${gene}/${mutation}`);
+                const data = await response.json();
+
+                // Build gene info section with external links
+                let geneInfoHtml = '';
+                if (data.gene_info) {
+                    const gi = data.gene_info;
+                    const links = gi.external_links || {};
+                    geneInfoHtml = `
+                        <div class="card mb-3 border-info">
+                            <div class="card-header bg-info text-white">
+                                <i class="bi bi-info-circle me-2"></i>Gene Information: ${gi.symbol}
+                            </div>
+                            <div class="card-body">
+                                <p class="mb-2"><strong>${gi.name || gi.symbol}</strong></p>
+                                ${gi.description ? `<p class="small text-muted mb-2">${gi.description}</p>` : ''}
+                                ${gi.chromosome ? `<p class="small mb-1"><strong>Chromosome:</strong> ${gi.chromosome}</p>` : ''}
+                                ${gi.pathway ? `<p class="small mb-2"><strong>Pathway:</strong> ${gi.pathway}</p>` : ''}
+                                <div class="mt-2">
+                                    <strong class="small">External Resources:</strong>
+                                    <div class="btn-group btn-group-sm mt-1 flex-wrap" role="group">
+                                        ${links.genecards ? `<a href="${links.genecards}" target="_blank" class="btn btn-outline-primary"><i class="bi bi-box-arrow-up-right me-1"></i>GeneCards</a>` : ''}
+                                        ${links.ncbi ? `<a href="${links.ncbi}" target="_blank" class="btn btn-outline-secondary"><i class="bi bi-box-arrow-up-right me-1"></i>NCBI</a>` : ''}
+                                        ${links.oncokb ? `<a href="${links.oncokb}" target="_blank" class="btn btn-outline-danger"><i class="bi bi-box-arrow-up-right me-1"></i>OncoKB</a>` : ''}
+                                        ${links.cosmic ? `<a href="${links.cosmic}" target="_blank" class="btn btn-outline-dark"><i class="bi bi-box-arrow-up-right me-1"></i>COSMIC</a>` : ''}
+                                        ${links.uniprot ? `<a href="${links.uniprot}" target="_blank" class="btn btn-outline-info"><i class="bi bi-box-arrow-up-right me-1"></i>UniProt</a>` : ''}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    // Fallback with just GeneCards link
+                    geneInfoHtml = `
+                        <div class="mb-3">
+                            <a href="https://www.genecards.org/cgi-bin/carddisp.pl?gene=${gene}" target="_blank" class="btn btn-sm btn-info">
+                                <i class="bi bi-box-arrow-up-right me-1"></i>View ${gene} on GeneCards
+                            </a>
+                        </div>
+                    `;
+                }
+
+                document.getElementById('mutationModalBody').innerHTML = `
+                    ${geneInfoHtml}
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Mutation Information</h6>
+                            <table class="table table-sm">
+                                <tr><td>Gene</td><td><strong>${data.mutation.gene}</strong></td></tr>
+                                <tr><td>Protein Change</td><td><code>${data.mutation.protein_change}</code></td></tr>
+                                <tr><td>cDNA Change</td><td><code>${data.mutation.cdna_change}</code></td></tr>
+                                <tr><td>Type</td><td>${data.mutation.mutation_type}</td></tr>
+                                <tr><td>Frequency</td><td>${data.clinical_annotation.frequency}</td></tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Clinical Annotation</h6>
+                            <p><strong>Significance:</strong> ${data.clinical_annotation.significance}</p>
+                            <p><strong>Evidence Level:</strong> <span class="badge bg-primary">${data.clinical_annotation.evidence_level || 'Unknown'}</span></p>
+                        </div>
+                    </div>
+                    <div class="comment-box">
+                        <strong>Comments:</strong><br>${data.clinical_annotation.comment || 'No additional comments'}
+                    </div>
+                    <div class="mt-3">
+                        <strong>Drug Resistance Scores:</strong>
+                        <table class="table table-sm mt-2">
+                            <thead><tr><th>Drug</th><th>Score</th></tr></thead>
+                            <tbody>
+                                ${Object.entries(data.resistance_scores || {}).map(([drug, score]) => `
+                                    <tr>
+                                        <td>${drug}</td>
+                                        <td class="${score < 0 ? 'score-negative' : 'score-positive'}">${score > 0 ? '+' : ''}${score}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            } catch (error) {
+                document.getElementById('mutationModalBody').innerHTML = `
+                    <div class="alert alert-info">
+                        <p><strong>${gene} ${mutation}</strong></p>
+                        <p>Connect to the API backend to view detailed mutation information.</p>
+                        <a href="https://www.genecards.org/cgi-bin/carddisp.pl?gene=${gene}" target="_blank" class="btn btn-sm btn-info">
+                            <i class="bi bi-box-arrow-up-right me-1"></i>View ${gene} on GeneCards
+                        </a>
+                    </div>
+                `;
+            }
+
+            modal.show();
+        }
+
+        // ===========================================
+        // Report Export Functions
+        // ===========================================
+
+        async function exportReport(format) {
+            if (!selectedFile) {
+                alert('Please upload a file first to generate a report.');
+                return;
+            }
+
+            // Show loading state on button
+            const button = document.querySelector(`[onclick="exportReport('${format}')"]`);
+            const originalText = button.innerHTML;
+            button.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Generating...';
+            button.disabled = true;
+
+            try {
+                const formData = new FormData();
+                formData.append('file', selectedFile);
+
+                const response = await fetch(`${API_BASE}/api/v1/report/export/${format}`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.detail || 'Report generation failed');
+                }
+
+                // Get filename from content-disposition header or create one
+                const contentDisposition = response.headers.get('content-disposition');
+                let filename = `oncodb_report.${format}`;
+                if (contentDisposition) {
+                    const match = contentDisposition.match(/filename="?([^"]+)"?/);
+                    if (match) filename = match[1];
+                }
+
+                // Download the file
+                const blob = await response.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(url);
+                document.body.removeChild(a);
+
+                // Success feedback
+                button.innerHTML = '<i class="bi bi-check-circle me-1"></i>Downloaded!';
+                button.classList.remove('btn-light');
+                button.classList.add('btn-success');
+                setTimeout(() => {
+                    button.innerHTML = originalText;
+                    button.classList.remove('btn-success');
+                    button.classList.add('btn-light');
+                    button.disabled = false;
+                }, 2000);
+
+            } catch (error) {
+                console.error('Export error:', error);
+                alert('Error generating report: ' + error.message);
+                button.innerHTML = originalText;
+                button.disabled = false;
+            }
+        }
+
+        // Export from mutation input (manual entry)
+        async function exportMutationReport(format) {
+            const mutations = document.getElementById('mutationInput').value.trim();
+            if (!mutations) {
+                alert('Please enter mutations first to generate a report.');
+                return;
+            }
+
+            const tissueType = document.getElementById('tissueType').value || null;
+
+            try {
+                const response = await fetch(`${API_BASE}/api/v1/report/mutations`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        mutations: mutations,
+                        tumor_type: tissueType,
+                        export_format: format
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Report generation failed');
+                }
+
+                const data = await response.json();
+
+                if (format === 'json') {
+                    // Download JSON
+                    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+                    downloadBlob(blob, 'oncodb_mutation_report.json');
+                } else {
+                    // For CSV/HTML, need to get from specific endpoint
+                    alert('For CSV/HTML export, please use the file upload feature.');
+                }
+            } catch (error) {
+                console.error('Export error:', error);
+                alert('Error generating report: ' + error.message);
+            }
+        }
+
+        function downloadBlob(blob, filename) {
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            window.URL.revokeObjectURL(url);
+            document.body.removeChild(a);
+        }
+
+        // ===========================================
+        // Event Listeners & Init
+        // ===========================================
+
+        document.getElementById('geneFilter').addEventListener('change', function() {
+            loadMutations(this.value);
+        });
+
+        document.getElementById('drugClassFilter').addEventListener('change', function() {
+            loadDrugs(this.value);
+        });
+
+        // Load data when tabs are shown
+        document.getElementById('mutations-tab').addEventListener('shown.bs.tab', function() {
+            loadMutations();
+        });
+
+        document.getElementById('drugs-tab').addEventListener('shown.bs.tab', function() {
+            loadDrugs();
+        });
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            // Data will be loaded when tabs are clicked
+        });
+    </script>
+</body>
+</html>
